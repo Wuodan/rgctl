@@ -1,0 +1,48 @@
+name: Installer smoke
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/install.sh
+      - scripts/install.ps1
+      - .github/workflows/install-smoke.yml
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - macos-latest
+          - macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run installer
+        shell: bash
+        run: sh scripts/install.sh
+
+  windows:
+    name: ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - windows-latest
+          - windows-2022
+          - windows-11-arm
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run installer
+        shell: pwsh
+        run: ./scripts/install.ps1
