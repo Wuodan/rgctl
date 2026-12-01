@@ -10,6 +10,7 @@ on:
     paths:
       - "website/**"
       - "scripts/install.sh"
+      - "scripts/install.ps1"
       - ".github/workflows/website.yml"
   workflow_dispatch:
 
@@ -34,6 +35,7 @@ jobs:
           touch _pages/.nojekyll
           cp website/index.html website/404.html _pages/
           cp scripts/install.sh _pages/install.sh
+          cp scripts/install.ps1 _pages/install.ps1
           # Keep llms.txt pointing at the new host
           printf '%s\n' \
             '# rgctl' \
