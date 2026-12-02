@@ -1,0 +1,9 @@
+---
+# Checkov configuration for MegaLinter.
+#
+# Test fixtures under tests/fixtures/ contain intentionally small or
+# incomplete IaC samples used by correctness/extraction tests. They are
+# not deployable infrastructure, so cloud hardening checks there produce
+# noise and can couple fixture shape to unrelated security policy.
+skip-path:
+  - tests/fixtures/
