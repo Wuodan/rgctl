@@ -29,13 +29,15 @@ class CartService:
             self.cart.db.commit()
             self.cart.db.refresh(existing)
             item = self.cart.get_item(user_id, req.product_id)
-            assert item is not None
+            if item is None:
+                raise RuntimeError("Cart item missing after update")
             return CartItemResponse.model_validate(item)
 
         item = CartItem(user_id=user_id, product_id=req.product_id, quantity=req.quantity)
         self.cart.add(item)
         loaded = self.cart.get_item(user_id, req.product_id)
-        assert loaded is not None
+        if loaded is None:
+            raise RuntimeError("Cart item missing after insert")
         return CartItemResponse.model_validate(loaded)
 
     def remove_item(self, user_id: str, product_id: str) -> None:

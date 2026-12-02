@@ -59,5 +59,6 @@ class OrderService:
         self.cart.clear_for_user(user_id)
 
         loaded = self.orders.get_for_user(order.id, user_id)
-        assert loaded is not None
+        if loaded is None:
+            raise RuntimeError("Order missing after checkout")
         return OrderResponse.model_validate(loaded)
