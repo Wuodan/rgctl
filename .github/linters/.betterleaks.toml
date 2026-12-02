@@ -1,0 +1,32 @@
+# Betterleaks configuration for MegaLinter.
+#
+# Allowlist entries are scoped to test fixtures/code that intentionally contain
+# fake credential-shaped strings for secret-detection coverage. Do not add
+# broad path or regex allowlists here.
+
+[[allowlists]]
+description = "Fake Stripe-like key in secret detector test fixture"
+paths = [
+  '''tests/analysis_config_integration\.rs''',
+  '''crates/rgctl-project-config/src/secret_detector\.rs''',
+]
+regexTarget = "match"
+regexes = [
+  '''sk_live_1234567890abcdef''',
+]
+
+[[allowlists]]
+description = "Fake password in secret detector test fixture"
+paths = [
+  '''crates/rgctl-project-config/src/secret_detector\.rs''',
+]
+regexTarget = "match"
+regexes = [
+  '''mysecretpassword123''',
+]
+
+[[allowlists]]
+description = "Local php-cs-fixer cache, not source or a secret"
+paths = [
+  '''(^|/)\.php-cs-fixer\.cache$''',
+]
