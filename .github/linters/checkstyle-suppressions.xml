@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+    "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+    "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+
+<suppressions>
+  <!-- Test fixtures and test apps prioritize readability/compactness over strict
+       Sun style. Keep structural checks; relax style/javadoc/final/extension rules. -->
+  <suppress files="[\\/]tests[\\/]fixtures[\\/].*\.java$" checks="JavadocMethod"/>
+  <suppress files="[\\/]tests[\\/]fixtures[\\/].*\.java$" checks="JavadocType"/>
+  <suppress files="[\\/]tests[\\/]fixtures[\\/].*\.java$" checks="JavadocVariable"/>
+  <suppress files="[\\/]tests[\\/]fixtures[\\/].*\.java$" checks="JavadocStyle"/>
+  <suppress files="[\\/]tests[\\/]fixtures[\\/].*\.java$" checks="MissingJavadocMethod"/>
+  <suppress files="[\\/]tests[\\/]fixtures[\\/].*\.java$" checks="DesignForExtension"/>
+  <suppress files="[\\/]tests[\\/]fixtures[\\/].*\.java$" checks="HideUtilityClassConstructor"/>
+  <suppress files="[\\/]tests[\\/]fixtures[\\/].*\.java$" checks="FinalParameters"/>
+  <suppress files="[\\/]tests[\\/]fixtures[\\/].*\.java$" checks="MagicNumber"/>
+  <suppress files="[\\/]tests[\\/]fixtures[\\/].*\.java$" checks="HiddenField"/>
+  <suppress files="[\\/]tests[\\/]fixtures[\\/].*\.java$" checks="VisibilityModifier"/>
+
+  <suppress files="[\\/]rgctl-tests[\\/].*\.java$" checks="JavadocMethod"/>
+  <suppress files="[\\/]rgctl-tests[\\/].*\.java$" checks="JavadocType"/>
+  <suppress files="[\\/]rgctl-tests[\\/].*\.java$" checks="JavadocVariable"/>
+  <suppress files="[\\/]rgctl-tests[\\/].*\.java$" checks="JavadocStyle"/>
+  <suppress files="[\\/]rgctl-tests[\\/].*\.java$" checks="MissingJavadocMethod"/>
+  <suppress files="[\\/]rgctl-tests[\\/].*\.java$" checks="DesignForExtension"/>
+  <suppress files="[\\/]rgctl-tests[\\/].*\.java$" checks="FinalParameters"/>
+  <suppress files="[\\/]rgctl-tests[\\/].*\.java$" checks="HiddenField"/>
+</suppressions>
