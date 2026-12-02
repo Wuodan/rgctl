@@ -20,7 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import subprocess
+import subprocess  # nosec B404 - dev tool invokes cargo with explicit argv
 import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -469,7 +469,7 @@ def main() -> int:
         ]
         for cmd in cmds:
             print(f"\n==> Running: {' '.join(cmd)}")
-            res = subprocess.run(cmd, cwd=REPO_ROOT)
+            res = subprocess.run(cmd, cwd=REPO_ROOT)  # nosec B603 - fixed cargo argv
             if res.returncode != 0:
                 return res.returncode
 

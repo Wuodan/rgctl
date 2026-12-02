@@ -18,7 +18,7 @@ import json
 import os
 import re
 import shutil
-import subprocess
+import subprocess  # nosec B404 - benchmark harness invokes rgctl/rg
 import sys
 import tempfile
 import time
@@ -125,7 +125,7 @@ def estimate_tokens(text: str | bytes) -> int:
             try:
                 enc = tiktoken.get_encoding(enc_name)
                 return len(enc.encode(s))
-            except Exception:
+            except Exception:  # nosec B112 - try next encoding on any tiktoken lookup failure
                 continue
     except ImportError:
         pass
@@ -193,7 +193,7 @@ def run_cmd(
 ) -> tuple[int, bytes, bytes, float]:
     t0 = time.perf_counter()
     try:
-        proc = subprocess.run(
+        proc = subprocess.run(  # nosec B603 - argv is constructed by benchmark harness
             argv,
             cwd=str(cwd),
             capture_output=True,

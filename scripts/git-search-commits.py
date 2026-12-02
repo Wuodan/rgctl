@@ -14,7 +14,7 @@ import argparse
 import os
 import re
 import shutil
-import subprocess
+import subprocess  # nosec B404 - dev tool invokes git-filter-repo
 import sys
 from collections import Counter
 from pathlib import Path
@@ -157,7 +157,7 @@ def main(argv: list[str] | None = None) -> int:
         "--commit-callback",
         CALLBACK,
     ]
-    proc = subprocess.run(
+    proc = subprocess.run(  # nosec B603 - argv is explicit; filter-repo path resolved locally
         cmd,
         cwd=str(repo),
         env=env,

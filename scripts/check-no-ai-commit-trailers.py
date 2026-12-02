@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import argparse
 import re
-import subprocess
+import subprocess  # nosec B404 - dev tool invokes git with explicit argv
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -286,7 +286,7 @@ def git_log(
         cmd.append(rev_range)
     else:
         cmd.append("HEAD")
-    proc = subprocess.run(cmd, check=False, capture_output=True, text=True)
+    proc = subprocess.run(cmd, check=False, capture_output=True, text=True)  # nosec B603
     if proc.returncode != 0:
         raise SystemExit(proc.stderr.strip() or f"git log failed ({proc.returncode})")
     return proc.stdout

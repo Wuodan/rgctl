@@ -22,7 +22,7 @@ import json
 import os
 import re
 import shutil
-import subprocess
+import subprocess  # nosec B404 - test harness invokes trusted local rgctl binary
 import sys
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
@@ -212,7 +212,7 @@ def run_cmd(
 ) -> tuple[int, str, str]:
     cmd = [str(rgctl), *args]
     try:
-        proc = subprocess.run(
+        proc = subprocess.run(  # nosec B603 - argv from trusted harness config, no shell
             cmd,
             cwd=cwd,
             capture_output=True,
