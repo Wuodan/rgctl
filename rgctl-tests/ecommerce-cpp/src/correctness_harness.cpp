@@ -1,6 +1,7 @@
 // Intentional call graph for rgctl expected-facts checks.
 // Avoid intermediate locals that some extractors mis-label as callers.
-// Definitions only in this .cpp (no header prototypes) to avoid ambiguous symbols.
+// Definitions only in this .cpp (no header prototypes) to avoid ambiguous
+// symbols.
 
 namespace ecommerce {
 namespace correctness {
@@ -21,13 +22,13 @@ int v2FreeHelper(int offset) { return offset + 5; }
 int v2StringTarget(int len) { return len + 9; }
 
 class V2BaseLedger {
- public:
+public:
   virtual ~V2BaseLedger() = default;
   virtual int auditWeight() { return 1; }
 };
 
 class V2OrderLedger : public V2BaseLedger {
- public:
+public:
   int balanceAmount;
 
   explicit V2OrderLedger(int initial) : balanceAmount(initial) {}
@@ -86,5 +87,5 @@ int cliqueBetaB() { return 22; }
 
 int cliqueBetaA() { return cliqueBetaB() + 1; }
 
-}  // namespace correctness
-}  // namespace ecommerce
+} // namespace correctness
+} // namespace ecommerce

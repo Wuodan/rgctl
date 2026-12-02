@@ -55,22 +55,22 @@ Applies to all extraction / language / discover hot-path work (and OpenSpec `*-e
 
 Rules distilled from cold-discover & runtime reviews (`index_extract` / pass-1 / pass-2 / spill / `--with-cfg` / CLI queries). Breaking these shows up as Gate A wall/RSS regressions, worker stack overflows, or silent query truncation — treat `O(files)×O(symbols)` or `O(calls)×O(symbols)` heap/scan work as a bug. Full review guide: [docs/internal/pr-review-checklist.md](docs/internal/pr-review-checklist.md).
 
-| Practice | Do | Don't |
-|----------|----|-------|
-| **Typed hot structs (no JSON maps)** | Put callable discriminators, roles, parameter identities, language, and complexity in typed `Symbol` / `Relation` fields (`Option<Box<str>>`, `Cow<'static, str>`, `u8`, `bool`); bump `facts_cache::FORMAT_VERSION` on layout changes | Populate `symbol.metadata[...]` / `relation.metadata[...]` (`serde_json::Map` / `BTreeMap`) on every symbol or `Calls` relation |
-| **No heap strings per symbol** | Pass `&str` / slices into pass-1 (`add_symbol_with_prep`); intern `file_id: u32` in `symbol_files`; key secondary maps by `Uuid` (`FxHashMap`) | `String::from` / `to_string()` per symbol path or duplicate `(String, NodeType)` map keys; unguarded `edge.properties` allocs when `spill.is_some()` |
-| **`O(1)` per-file call & scope lookup** | Build `CallFileIndex` once per file (`push_call_relation_from_indexed`) and track enclosing owners with `ScopeStack`; walk CST children via `node.children(&mut cursor)` | Scan `symbols.iter().filter(...)` per call site; walk parent chains per call; `.collect::<Vec<_>>()` on CST children (`kids()`) |
-| **Prep & hot summaries on workers** | Compute line offsets, BLAKE3 `code_hash`, token bloom in `SymbolPass1Prep` and emit `HotFunctionSummary` from Pass 1 so complexity + structural sketches touch zero cold extensions | Re-walk source on pass-1 or deserialize `950k+` cold `NodeExtension` blobs during default `discover` |
-| **Parallel Pass 2 + deterministic commit** | Resolve non-inheritance endpoints in parallel across path-sorted `ExtractionTail` chunks (`Pass2WorkerScratch` caches), prefer implementations over `declaration_ids`, then materialize stubs & commit edges sequentially (`#125`) | Mutate stub/edge order across threads or let `.h` prototypes shadow `.c` implementations |
-| **Background table teardown** | Drop multi-million-entry `GraphBuilder` / tail maps on a background thread after snapshot compile | Block post-index analytics for `1.5–2 s` freeing hash buckets synchronously |
-| **Hash & walk once** | Set `FileExtraction.file_hash` from bytes already in memory; reuse Stage-1 `discovered_files` across `--full` Stage 2/3; short-circuit empty `file_hashes.json` | Re-`fs::read` + BLAKE3 all files in `save_tracker` or walk the directory tree three times in `discover --full` |
-| **Normalize / map once per file** | `begin_file_batch` → push into `active_tracker_ids` & `active_line_spans`; flush once in `end_file_batch` | Per-symbol `HashMap::get_mut` / `normalize_path_str(...).into_owned()` |
-| **Reuse tree-sitter parsers** | Call `rgctl_plugin_helpers::parse_source` (thread-local `Parser` per Rayon worker) | Fresh `Parser::new` + `set_language` per file |
-| **Spill alloc reuse & CodeIndex off** | `SegmentedSpill` scratch `Vec` + `bincode::serialize_into` (`DEFAULT_SORT_RUN_BYTES` = 256 MiB); keep body-storing `CodeIndex` off by default | Fresh `bincode::serialize` per node/edge or multi-GB `code_index.json` on default discover |
-| **Streaming `--with-cfg`** | Group by file from hot `ColumnarGraphMmap` columns, read source & materialize `Node`s per `FileWorkGroup` on workers, skip bodiless declarations (`callable_role == "declaration"`) without recording `analysis_error`, encode `(CFG, PDG)` once, and stream over bounded `sync_channel` to `AnalysisStorage` + `StreamingCfgPdgArchiveWriter` | Whole-repo `preload_file_sources`, eager `collect_nodes_by_type(Function)`, `.collect::<Vec<_>>()` of encoded records, double `bincode::serialize` of `(CFG, PDG)`, or `bincode::deserialize` on archive writers |
-| **Bounded AST & CFG recursion** | Explicit iterative `Vec<(Node, ...)>` stacks capped at `MAX_AST_WALK_DEPTH = 2048` (skipping nested `reset_kinds` functions) + iterative `if/elsif` lowering and `MAX_CFG_STATEMENT_DEPTH = 1024` in `CfgBuilder` | Unbounded recursive `visit_*` / `walk_*` functions that overflow worker stacks on deep method chains or `2,500`-arm `elsif` ladders |
-| **Query scale & zero silent caps** | Stream hot snapshot columns without `limit` on internal correctness scans (`vuln`, `dead-code`, `review`); use `FlatGraphIndex::from_snapshot_store` + `SampledBetweenness`; match repo-relative `--file` on `/` segment boundaries | `limit: Some(5_000)` on `Import`/caller scans, single-threaded `BetweennessCentrality::compute_unbounded`, or flags ignored in `-f json` |
-| **100% `[profile]` stage accounting** | Wrap every top-level `discover` / `--full` phase in `DiscoverStageReport` so `\|wall_secs - accounted_secs\| < 0.5 s` (`tests/profile_stage_accounting.rs`) | Unprofiled "dark-matter" phases between `run_start`, `index_secs`, and `post_index_secs` |
+| Practice                                   | Do                                                                                                                                                                                                                                                                                                                                             | Don't                                                                                                                                                                                                            |
+|--------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Typed hot structs (no JSON maps)**       | Put callable discriminators, roles, parameter identities, language, and complexity in typed `Symbol` / `Relation` fields (`Option<Box<str>>`, `Cow<'static, str>`, `u8`, `bool`); bump `facts_cache::FORMAT_VERSION` on layout changes                                                                                                         | Populate `symbol.metadata[...]` / `relation.metadata[...]` (`serde_json::Map` / `BTreeMap`) on every symbol or `Calls` relation                                                                                  |
+| **No heap strings per symbol**             | Pass `&str` / slices into pass-1 (`add_symbol_with_prep`); intern `file_id: u32` in `symbol_files`; key secondary maps by `Uuid` (`FxHashMap`)                                                                                                                                                                                                 | `String::from` / `to_string()` per symbol path or duplicate `(String, NodeType)` map keys; unguarded `edge.properties` allocs when `spill.is_some()`                                                             |
+| **`O(1)` per-file call & scope lookup**    | Build `CallFileIndex` once per file (`push_call_relation_from_indexed`) and track enclosing owners with `ScopeStack`; walk CST children via `node.children(&mut cursor)`                                                                                                                                                                       | Scan `symbols.iter().filter(...)` per call site; walk parent chains per call; `.collect::<Vec<_>>()` on CST children (`kids()`)                                                                                  |
+| **Prep & hot summaries on workers**        | Compute line offsets, BLAKE3 `code_hash`, token bloom in `SymbolPass1Prep` and emit `HotFunctionSummary` from Pass 1 so complexity + structural sketches touch zero cold extensions                                                                                                                                                            | Re-walk source on pass-1 or deserialize `950k+` cold `NodeExtension` blobs during default `discover`                                                                                                             |
+| **Parallel Pass 2 + deterministic commit** | Resolve non-inheritance endpoints in parallel across path-sorted `ExtractionTail` chunks (`Pass2WorkerScratch` caches), prefer implementations over `declaration_ids`, then materialize stubs & commit edges sequentially (`#125`)                                                                                                             | Mutate stub/edge order across threads or let `.h` prototypes shadow `.c` implementations                                                                                                                         |
+| **Background table teardown**              | Drop multi-million-entry `GraphBuilder` / tail maps on a background thread after snapshot compile                                                                                                                                                                                                                                              | Block post-index analytics for `1.5–2 s` freeing hash buckets synchronously                                                                                                                                      |
+| **Hash & walk once**                       | Set `FileExtraction.file_hash` from bytes already in memory; reuse Stage-1 `discovered_files` across `--full` Stage 2/3; short-circuit empty `file_hashes.json`                                                                                                                                                                                | Re-`fs::read` + BLAKE3 all files in `save_tracker` or walk the directory tree three times in `discover --full`                                                                                                   |
+| **Normalize / map once per file**          | `begin_file_batch` → push into `active_tracker_ids` & `active_line_spans`; flush once in `end_file_batch`                                                                                                                                                                                                                                      | Per-symbol `HashMap::get_mut` / `normalize_path_str(...).into_owned()`                                                                                                                                           |
+| **Reuse tree-sitter parsers**              | Call `rgctl_plugin_helpers::parse_source` (thread-local `Parser` per Rayon worker)                                                                                                                                                                                                                                                             | Fresh `Parser::new` + `set_language` per file                                                                                                                                                                    |
+| **Spill alloc reuse & CodeIndex off**      | `SegmentedSpill` scratch `Vec` + `bincode::serialize_into` (`DEFAULT_SORT_RUN_BYTES` = 256 MiB); keep body-storing `CodeIndex` off by default                                                                                                                                                                                                  | Fresh `bincode::serialize` per node/edge or multi-GB `code_index.json` on default discover                                                                                                                       |
+| **Streaming `--with-cfg`**                 | Group by file from hot `ColumnarGraphMmap` columns, read source & materialize `Node`s per `FileWorkGroup` on workers, skip bodiless declarations (`callable_role == "declaration"`) without recording `analysis_error`, encode `(CFG, PDG)` once, and stream over bounded `sync_channel` to `AnalysisStorage` + `StreamingCfgPdgArchiveWriter` | Whole-repo `preload_file_sources`, eager `collect_nodes_by_type(Function)`, `.collect::<Vec<_>>()` of encoded records, double `bincode::serialize` of `(CFG, PDG)`, or `bincode::deserialize` on archive writers |
+| **Bounded AST & CFG recursion**            | Explicit iterative `Vec<(Node, ...)>` stacks capped at `MAX_AST_WALK_DEPTH = 2048` (skipping nested `reset_kinds` functions) + iterative `if/elsif` lowering and `MAX_CFG_STATEMENT_DEPTH = 1024` in `CfgBuilder`                                                                                                                              | Unbounded recursive `visit_*` / `walk_*` functions that overflow worker stacks on deep method chains or `2,500`-arm `elsif` ladders                                                                              |
+| **Query scale & zero silent caps**         | Stream hot snapshot columns without `limit` on internal correctness scans (`vuln`, `dead-code`, `review`); use `FlatGraphIndex::from_snapshot_store` + `SampledBetweenness`; match repo-relative `--file` on `/` segment boundaries                                                                                                            | `limit: Some(5_000)` on `Import`/caller scans, single-threaded `BetweennessCentrality::compute_unbounded`, or flags ignored in `-f json`                                                                         |
+| **100% `[profile]` stage accounting**      | Wrap every top-level `discover` / `--full` phase in `DiscoverStageReport` so `\|wall_secs - accounted_secs\| < 0.5 s` (`tests/profile_stage_accounting.rs`)                                                                                                                                                                                    | Unprofiled "dark-matter" phases between `run_start`, `index_secs`, and `post_index_secs`                                                                                                                         |
 
 When adding extract, graph-commit, CFG, or query code, ask: *does this allocate, scan, or buffer `O(repo)` state where per-file streaming or hot-column indexing suffices?* If yes, stream or pre-index it.
 
@@ -87,12 +87,12 @@ Deep stage timings and reference machine notes: [docs/internal/profile.md](docs/
 
 ### Gate A — cross-language regression
 
-| Corpus | Test gate | Discover | Baseline (ref M3 Pro, +10%) |
-|--------|-----------|----------|------------------------------|
-| Linux kernel | `linux_cold_discover_within_baseline` | default | **48 s** wall (2026-11-17; ~40.9 s measured, ~7.4 GB peak footprint) |
-| Apache Kafka | `kafka_cold_discover_within_baseline` | default | **9.5 s** wall (2026-11-17; ~8.7 s measured) |
-| metasfresh | `metasfresh_cold_discover_within_baseline` | `--full` | **38 s** process elapsed (2026-11-17; ~32.3–35.7 s across all 3 passes) |
-| Discourse | `discourse_cold_discover_with_cfg_within_baseline` | `-l ruby --with-cfg` | **7 s** wall (2026-11-17; ~4.6 s measured, bounded AST/CFG recursion) |
+| Corpus       | Test gate                                          | Discover             | Baseline (ref M3 Pro, +10%)                                             |
+|--------------|----------------------------------------------------|----------------------|-------------------------------------------------------------------------|
+| Linux kernel | `linux_cold_discover_within_baseline`              | default              | **48 s** wall (2026-11-17; ~40.9 s measured, ~7.4 GB peak footprint)    |
+| Apache Kafka | `kafka_cold_discover_within_baseline`              | default              | **9.5 s** wall (2026-11-17; ~8.7 s measured)                            |
+| metasfresh   | `metasfresh_cold_discover_within_baseline`         | `--full`             | **38 s** process elapsed (2026-11-17; ~32.3–35.7 s across all 3 passes) |
+| Discourse    | `discourse_cold_discover_with_cfg_within_baseline` | `-l ruby --with-cfg` | **7 s** wall (2026-11-17; ~4.6 s measured, bounded AST/CFG recursion)   |
 
 ```bash
 cargo build --release --bin rgctl
@@ -105,23 +105,23 @@ Language changes add (or document) a language-filtered cold discover on a ~10k-f
 
 Fetch: `./scripts/fetch-profile-repos.sh`
 
-| Language | Corpus | Path | Discover | Env override |
-|----------|--------|------|----------|--------------|
-| **C** | Linux | `example/linux` | default | `RGCTL_LINUX_REPO` |
-| **C++** | LLVM | `example/llvm-project` | `-l cpp` on `clang/` | `RGCTL_LLVM_REPO` |
-| **C#** | Roslyn | `example/roslyn` | `-l csharp` on `src/` | `RGCTL_ROSLYN_REPO` |
-| **Go** | Kubernetes | `example/kubernetes` | `-l go` on `pkg/` `cmd/` | — |
-| **Java** | metasfresh | `example/metasfresh-4.9.8b` | `--full` | `METASFRESH_REPO` |
-| **JavaScript** | Node.js | `example/node` | `-l javascript` on `test/` | `RGCTL_NODE_REPO` |
-| **PHP** | Magento 2 | `example/magento2` | `-l php` | `RGCTL_MAGENTO2_REPO` |
-| **Python** | Home Assistant | `example/home-assistant` | `-l python` | `RGCTL_HOME_ASSISTANT_REPO` |
-| **Ruby** | Discourse | `example/discourse` | `-l ruby` | — |
-| **Puppet** | theforeman | `example/theforeman` | `-l puppet,erb,ruby -e spec,vendor` | `RGCTL_THEFOREMAN_REPO` — smoke corpus (~670 files, not O(10⁴)) |
-| **ERB** | *(included in theforeman)* | `example/theforeman` | `-l erb` | *(same corpus — 122 .erb files, 2114 blocks)* |
-| **Rust** | rustc | `example/rust` | `-l rust` | `RGCTL_RUST_REPO` |
-| **TypeScript** | VS Code | `example/vscode` | `-l typescript` on `src/` | `RGCTL_VSCODE_REPO` |
-| **Kotlin** | JetBrains/kotlin | `example/kotlin` | `-l kotlin` (sparse `libraries` `plugins` `analysis`) | `RGCTL_KOTLIN_REPO` |
-| **Groovy** | Gradle | `example/groovy` | `-l groovy` | `RGCTL_GROOVY_REPO` |
+| Language       | Corpus                     | Path                        | Discover                                              | Env override                                                    |
+|----------------|----------------------------|-----------------------------|-------------------------------------------------------|-----------------------------------------------------------------|
+| **C**          | Linux                      | `example/linux`             | default                                               | `RGCTL_LINUX_REPO`                                              |
+| **C++**        | LLVM                       | `example/llvm-project`      | `-l cpp` on `clang/`                                  | `RGCTL_LLVM_REPO`                                               |
+| **C#**         | Roslyn                     | `example/roslyn`            | `-l csharp` on `src/`                                 | `RGCTL_ROSLYN_REPO`                                             |
+| **Go**         | Kubernetes                 | `example/kubernetes`        | `-l go` on `pkg/` `cmd/`                              | —                                                               |
+| **Java**       | metasfresh                 | `example/metasfresh-4.9.8b` | `--full`                                              | `METASFRESH_REPO`                                               |
+| **JavaScript** | Node.js                    | `example/node`              | `-l javascript` on `test/`                            | `RGCTL_NODE_REPO`                                               |
+| **PHP**        | Magento 2                  | `example/magento2`          | `-l php`                                              | `RGCTL_MAGENTO2_REPO`                                           |
+| **Python**     | Home Assistant             | `example/home-assistant`    | `-l python`                                           | `RGCTL_HOME_ASSISTANT_REPO`                                     |
+| **Ruby**       | Discourse                  | `example/discourse`         | `-l ruby`                                             | —                                                               |
+| **Puppet**     | theforeman                 | `example/theforeman`        | `-l puppet,erb,ruby -e spec,vendor`                   | `RGCTL_THEFOREMAN_REPO` — smoke corpus (~670 files, not O(10⁴)) |
+| **ERB**        | *(included in theforeman)* | `example/theforeman`        | `-l erb`                                              | *(same corpus — 122 .erb files, 2114 blocks)*                   |
+| **Rust**       | rustc                      | `example/rust`              | `-l rust`                                             | `RGCTL_RUST_REPO`                                               |
+| **TypeScript** | VS Code                    | `example/vscode`            | `-l typescript` on `src/`                             | `RGCTL_VSCODE_REPO`                                             |
+| **Kotlin**     | JetBrains/kotlin           | `example/kotlin`            | `-l kotlin` (sparse `libraries` `plugins` `analysis`) | `RGCTL_KOTLIN_REPO`                                             |
+| **Groovy**     | Gradle                     | `example/groovy`            | `-l groovy`                                           | `RGCTL_GROOVY_REPO`                                             |
 
 File counts are approximate (goal **O(10⁴)** sources). Exclude `vendor/`, `node_modules/`, `target/`, `third_party/`.
 
@@ -131,31 +131,31 @@ File counts are approximate (goal **O(10⁴)** sources). Exclude `vendor/`, `nod
 
 ### Cargo profiles
 
-| Profile | When |
-|---------|------|
-| default / `dev` | Iterate, unit tests |
-| `--release` | Discover wall times, cold gates, any published timing |
-| `cargo bench` (`[profile.bench]`) | Criterion microbenchmarks |
+| Profile                           | When                                                  |
+|-----------------------------------|-------------------------------------------------------|
+| default / `dev`                   | Iterate, unit tests                                   |
+| `--release`                       | Discover wall times, cold gates, any published timing |
+| `cargo bench` (`[profile.bench]`) | Criterion microbenchmarks                             |
 
 ### Tests (run what you touched)
 
-| Kind | Command | Practice |
-|------|---------|----------|
-| Pre-flight PR gate | `./scripts/preflight-pr.sh` (or `--lint`, `--qe`, `--perf`, `--full`) | **Mandatory** before PR / task completion; default runs Tier 1 (`ci-lint.yml`: fmt, clippy `--all-targets`, `RGCTL_AST_COVERAGE_STRICT=1`) + Tier 2 (`ci.yml`: unit & core integration tests) |
-| Workspace | `cargo test` | Default before merge for touched crates |
-| Release CLI goldens | `cargo test --release --test subprocess_golden_path` (and related) | CLI surface changes |
-| Cold profile gates | `cargo test --release --test cold_profile_gates -- --ignored --nocapture --test-threads=1` | Perf / extraction / ingest; **Gate A** for scale-sensitive work |
-| Dashboard / lang | `dashboard_*`, langfeature / ecommerce fixture tests | When that path changes |
-| Corpora | `./scripts/fetch-profile-repos.sh` | Before ignored gates needing `example/` |
+| Kind                | Command                                                                                    | Practice                                                                                                                                                                                      |
+|---------------------|--------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Pre-flight PR gate  | `./scripts/preflight-pr.sh` (or `--lint`, `--qe`, `--perf`, `--full`)                      | **Mandatory** before PR / task completion; default runs Tier 1 (`ci-lint.yml`: fmt, clippy `--all-targets`, `RGCTL_AST_COVERAGE_STRICT=1`) + Tier 2 (`ci.yml`: unit & core integration tests) |
+| Workspace           | `cargo test`                                                                               | Default before merge for touched crates                                                                                                                                                       |
+| Release CLI goldens | `cargo test --release --test subprocess_golden_path` (and related)                         | CLI surface changes                                                                                                                                                                           |
+| Cold profile gates  | `cargo test --release --test cold_profile_gates -- --ignored --nocapture --test-threads=1` | Perf / extraction / ingest; **Gate A** for scale-sensitive work                                                                                                                               |
+| Dashboard / lang    | `dashboard_*`, langfeature / ecommerce fixture tests                                       | When that path changes                                                                                                                                                                        |
+| Corpora             | `./scripts/fetch-profile-repos.sh`                                                         | Before ignored gates needing `example/`                                                                                                                                                       |
 
 Warm or partial `.rgctl/` **invalidates** cold timings.
 
 ### Benches
 
-| Target | Command |
-|--------|---------|
-| Workspace | `cargo bench` — `parsing`, `graph`, `graph_benchmarks`, `analysis_benchmarks`, `centrality_benchmarks`, `community_benchmarks`, `blast_radius_benchmarks` |
-| Snapshot diff | `cargo bench -p rgctl-graph --bench snapshot_diff` |
+| Target            | Command                                                                                                                                                              |
+|-------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Workspace         | `cargo bench` — `parsing`, `graph`, `graph_benchmarks`, `analysis_benchmarks`, `centrality_benchmarks`, `community_benchmarks`, `blast_radius_benchmarks`            |
+| Snapshot diff     | `cargo bench -p rgctl-graph --bench snapshot_diff`                                                                                                                   |
 | Cold diff (linux) | `./scripts/prepare-linux-diff-snapshots.sh` then `linux_cold_diff_within_baseline` — see [profile.md](docs/internal/profile.md#cold-diff-profile-linux-two-ref-pair) |
 
 Baselines and notes: [docs/internal/profile.md](docs/internal/profile.md#snapshot-diff-micro-benchmarks).
@@ -166,19 +166,19 @@ Baselines and notes: [docs/internal/profile.md](docs/internal/profile.md#snapsho
 
 ## Must-read documents
 
-| Doc | Why |
-|-----|-----|
-| [docs/analysis-architecture.md](docs/analysis-architecture.md) | Graph tiers, spill, CSR |
-| [docs/design/lossless-writeback-architecture.md](docs/design/lossless-writeback-architecture.md) | Red-Green `NodeRow` spans, RGCS/RGCT, `rgctl writeback` |
-| [docs/design/blast-radius-design.md](docs/design/blast-radius-design.md) | Reachability / SCC |
-| [docs/internal/pr-review-checklist.md](docs/internal/pr-review-checklist.md) | **Mandatory** PR review red-flag table & coding practices (ingest, streaming CFG, AST bounds, query correctness) |
-| [docs/internal/profile.md](docs/internal/profile.md) | Cold profile deep dive |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Setup, tests, PR norms |
-| [docs/contributor-checklist.md](docs/contributor-checklist.md) | Language / feature checklist |
-| [docs/language-testing-guide.md](docs/language-testing-guide.md) | New-language test locations, asserts, Tier 1 matrix |
-| [semantic search](https://rgctl.io/docs/guides/semantic-search/) | Embedders (if touching semantic) |
-| [docs/releasing.md](docs/releasing.md) | Version bump + GitHub Release tags |
-| `starting-context.md` (ships with the OpenSpec change proposals) | OpenSpec pointer (canonical policy is this file) |
+| Doc                                                                                              | Why                                                                                                              |
+|--------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
+| [docs/analysis-architecture.md](docs/analysis-architecture.md)                                   | Graph tiers, spill, CSR                                                                                          |
+| [docs/design/lossless-writeback-architecture.md](docs/design/lossless-writeback-architecture.md) | Red-Green `NodeRow` spans, RGCS/RGCT, `rgctl writeback`                                                          |
+| [docs/design/blast-radius-design.md](docs/design/blast-radius-design.md)                         | Reachability / SCC                                                                                               |
+| [docs/internal/pr-review-checklist.md](docs/internal/pr-review-checklist.md)                     | **Mandatory** PR review red-flag table & coding practices (ingest, streaming CFG, AST bounds, query correctness) |
+| [docs/internal/profile.md](docs/internal/profile.md)                                             | Cold profile deep dive                                                                                           |
+| [CONTRIBUTING.md](CONTRIBUTING.md)                                                               | Setup, tests, PR norms                                                                                           |
+| [docs/contributor-checklist.md](docs/contributor-checklist.md)                                   | Language / feature checklist                                                                                     |
+| [docs/language-testing-guide.md](docs/language-testing-guide.md)                                 | New-language test locations, asserts, Tier 1 matrix                                                              |
+| [semantic search](https://rgctl.io/docs/guides/semantic-search/)                                 | Embedders (if touching semantic)                                                                                 |
+| [docs/releasing.md](docs/releasing.md)                                                           | Version bump + GitHub Release tags                                                                               |
+| `starting-context.md` (ships with the OpenSpec change proposals)                                 | OpenSpec pointer (canonical policy is this file)                                                                 |
 
 ---
 
@@ -186,15 +186,15 @@ Baselines and notes: [docs/internal/profile.md](docs/internal/profile.md#snapsho
 
 When asked to cut or bump a release, use the lockstep tooling — full detail: [docs/releasing.md](docs/releasing.md).
 
-| Rule | Detail |
-|------|--------|
-| **One version** | SSOT is `[workspace.package] version` in root `Cargo.toml`. Crates use `version.workspace = true`. Do **not** sed/`version =` across every crate by hand. |
-| **Bump TOMLs only** | `./scripts/bump-version.sh patch` (or `minor` / `major` / `X.Y.Z`). Syncs workspace version, `[workspace.dependencies]` path pins, and README release links. |
-| **Bump + tag + push** | `cargo release patch --workspace` (dry-run), then `--execute` when the user wants commit/tag/push. Config: [`release.toml`](release.toml) (`shared-version`, `publish = false`, tag `v{{version}}`). Needs a **clean** git tree. |
-| **Tools** | `cargo install cargo-edit cargo-release --locked` if missing. |
-| **GitHub Release** | Pushing `v*` runs [`.github/workflows/release.yml`](.github/workflows/release.yml) (binaries). Add `docs/releases/vX.Y.Z.md` for curated notes. |
-| **No crates.io** | `publish = false` — do not `cargo publish` unless the user explicitly asks to enable it. |
-| **Commits / tags / push** | Only when the user explicitly requests them (same standing rule as other git ops). Prefer preparing the bump + release notes and stopping for the user to commit/sign/tag if they GPG-sign locally. |
+| Rule                      | Detail                                                                                                                                                                                                                           |
+|---------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **One version**           | SSOT is `[workspace.package] version` in root `Cargo.toml`. Crates use `version.workspace = true`. Do **not** sed/`version =` across every crate by hand.                                                                        |
+| **Bump TOMLs only**       | `./scripts/bump-version.sh patch` (or `minor` / `major` / `X.Y.Z`). Syncs workspace version, `[workspace.dependencies]` path pins, and README release links.                                                                     |
+| **Bump + tag + push**     | `cargo release patch --workspace` (dry-run), then `--execute` when the user wants commit/tag/push. Config: [`release.toml`](release.toml) (`shared-version`, `publish = false`, tag `v{{version}}`). Needs a **clean** git tree. |
+| **Tools**                 | `cargo install cargo-edit cargo-release --locked` if missing.                                                                                                                                                                    |
+| **GitHub Release**        | Pushing `v*` runs [`.github/workflows/release.yml`](.github/workflows/release.yml) (binaries). Add `docs/releases/vX.Y.Z.md` for curated notes.                                                                                  |
+| **No crates.io**          | `publish = false` — do not `cargo publish` unless the user explicitly asks to enable it.                                                                                                                                         |
+| **Commits / tags / push** | Only when the user explicitly requests them (same standing rule as other git ops). Prefer preparing the bump + release notes and stopping for the user to commit/sign/tag if they GPG-sign locally.                              |
 
 ---
 

@@ -1,6 +1,6 @@
 # Reuse Java lambda identities across extraction passes
 
-Upstream issue: https://github.com/rgctl/rgctl/issues/197
+Upstream issue: <https://github.com/rgctl/rgctl/issues/197>
 
 The combined Java extraction API creates lambda symbols and subsequently visits
 the same tree to emit synthetic Calls relations. Both walks shared an ExtractCtx

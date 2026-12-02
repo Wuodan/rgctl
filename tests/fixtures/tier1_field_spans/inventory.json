@@ -2,171 +2,121 @@
   {
     "language": "c",
     "file": "c/example.c",
-    "fields": [
-      "value",
-      "other"
-    ],
+    "fields": ["value", "other"],
     "applicability": "source-backed members/columns"
   },
   {
     "language": "cpp",
     "file": "cpp/example.cpp",
-    "fields": [
-      "value",
-      "other"
-    ],
+    "fields": ["value", "other"],
     "applicability": "source-backed members/columns"
   },
   {
     "language": "csharp",
     "file": "csharp/example.cs",
-    "fields": [
-      "value",
-      "Thing"
-    ],
+    "fields": ["value", "Thing"],
     "applicability": "source-backed members/columns"
   },
   {
     "language": "go",
     "file": "go/example.go",
-    "fields": [
-      "value",
-      "other"
-    ],
+    "fields": ["value", "other"],
     "applicability": "source-backed members/columns"
   },
   {
     "language": "groovy",
     "file": "groovy/example.groovy",
-    "fields": [
-      "value"
-    ],
+    "fields": ["value"],
     "applicability": "source-backed members/columns"
   },
   {
     "language": "java",
     "file": "java/Example.java",
-    "fields": [
-      "value"
-    ],
+    "fields": ["value"],
     "applicability": "source-backed members/columns"
   },
   {
     "language": "javascript",
     "file": "javascript/example.js",
-    "fields": [
-      "value",
-      "other"
-    ],
+    "fields": ["value", "other"],
     "applicability": "source-backed members/columns"
   },
   {
     "language": "kotlin",
     "file": "kotlin/example.kt",
-    "fields": [
-      "seed",
-      "value"
-    ],
+    "fields": ["seed", "value"],
     "applicability": "source-backed members/columns"
   },
   {
     "language": "php",
     "file": "php/example.php",
-    "fields": [
-      "value"
-    ],
+    "fields": ["value"],
     "applicability": "source-backed members/columns"
   },
   {
     "language": "puppet",
     "file": "puppet/example.pp",
-    "fields": [
-      "value"
-    ],
+    "fields": ["value"],
     "applicability": "source-backed members/columns"
   },
   {
     "language": "python",
     "file": "python/example.py",
-    "fields": [
-      "value",
-      "other",
-      "self"
-    ],
+    "fields": ["value", "other", "self"],
     "applicability": "source-backed members/columns"
   },
   {
     "language": "ruby",
     "file": "ruby/example.rb",
-    "fields": [
-      "value",
-      "other"
-    ],
+    "fields": ["value", "other"],
     "applicability": "source-backed members/columns"
   },
   {
     "language": "rust",
     "file": "rust/example.rs",
-    "fields": [
-      "value"
-    ],
+    "fields": ["value"],
     "applicability": "source-backed members/columns"
   },
   {
     "language": "typescript",
     "file": "typescript/example.ts",
-    "fields": [
-      "value"
-    ],
+    "fields": ["value"],
     "applicability": "source-backed members/columns"
   },
   {
     "language": "swift",
     "file": "swift/example.swift",
-    "fields": [
-      "value"
-    ],
+    "fields": ["value"],
     "applicability": "source-backed members/columns"
   },
   {
     "language": "scala",
     "file": "scala/example.scala",
-    "fields": [
-      "value"
-    ],
+    "fields": ["value"],
     "applicability": "source-backed members/columns"
   },
   {
     "language": "dart",
     "file": "dart/example.dart",
-    "fields": [
-      "value"
-    ],
+    "fields": ["value"],
     "applicability": "source-backed members/columns"
   },
   {
     "language": "sql",
     "file": "sql/example.sql",
-    "fields": [
-      "value"
-    ],
+    "fields": ["value"],
     "applicability": "source-backed members/columns"
   },
   {
     "language": "elixir",
     "file": "elixir/example.ex",
-    "fields": [
-      "value"
-    ],
+    "fields": ["value"],
     "applicability": "source-backed members/columns"
   },
   {
     "language": "lua",
     "file": "lua/example.lua",
-    "fields": [
-      "value",
-      "other"
-    ],
+    "fields": ["value", "other"],
     "applicability": "source-backed members/columns"
   },
   {

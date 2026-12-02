@@ -1,1 +1,6 @@
-<?php class Box { public int $value = 1; }
+<?php
+
+class Box
+{
+    public int $value = 1;
+}

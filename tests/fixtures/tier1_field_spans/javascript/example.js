@@ -1,1 +1,1 @@
-class Box { value = 1; constructor() { this.other = 2; } }
+class Box { value = 1; constructor () { this.other = 2 } }

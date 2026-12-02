@@ -54,11 +54,11 @@ This document specifies the **Macro Graph Centrality, Network Metrics, and Git C
 
 ## 2. Theoretical Foundations Mapped to `rgctl`
 
-| Concept | Theoretical Origin | How `rgctl` Applies It in Rust |
-| :--- | :--- | :--- |
-| **Pull-Based CSR PageRank** | Page, Brin, Motwani & Winograd (1998); Gargiulo et al. (2015), *Componentwise PageRank* | [`FastPageRank::compute_flat`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/centrality.rs#L170-L360) precomputes `inv_out_deg[u]` and pulls incoming neighbor contributions across contiguous CSR slices (`rev_offsets`, `rev_sources`), redistributing dangling-node mass uniformly each round and filtering hotspots by `NodeRole::Production` unless `--include-tests` is passed. |
+| Concept                                                    | Theoretical Origin                                                                                                                                       | How `rgctl` Applies It in Rust                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+|:-----------------------------------------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Pull-Based CSR PageRank**                                | Page, Brin, Motwani & Winograd (1998); Gargiulo et al. (2015), *Componentwise PageRank*                                                                  | [`FastPageRank::compute_flat`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/centrality.rs#L170-L360) precomputes `inv_out_deg[u]` and pulls incoming neighbor contributions across contiguous CSR slices (`rev_offsets`, `rev_sources`), redistributing dangling-node mass uniformly each round and filtering hotspots by `NodeRole::Production` unless `--include-tests` is passed.                                                                                          |
 | **Brandes Betweenness & Degree-Stratified Pivot Sampling** | Brandes (2001), *A Faster Algorithm for Betweenness Centrality*; Geisberger, Sanders & Schultes (2008), *Better Approximation of Betweenness Centrality* | [`CentralityCalculator`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/centrality.rs#L520-L640) runs exact Brandes for $V \le 500$ (`DEFAULT_EXACT_CENTRALITY_LIMIT = 500`) and [`SampledBetweenness`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/centrality_approx.rs#L65-L260) with $K = 512$ (`DEFAULT_SAMPLE_PIVOTS = 512`) degree-stratified pivots (50% highest total-degree hubs + 50% deterministic stride) scaled by $N/K$ for $V > 500$. |
-| **HyperBall Harmonic Centrality** | Boldi & Vigna (2013), *In-Core Computation of Geometric Centralities with HyperBall: A Hundred Billion Nodes and Beyond* | [`HyperBallHarmonic`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/centrality_approx.rs#L275-L520) evaluates $H(v) = \sum_{d=1}^{R} \frac{|B(v, d)| - |B(v, d-1)|}{d}$ using exact 64-bit word `BitSet` unions when $V \le 8,192$ (`HYPERBALL_EXACT_THRESHOLD`) and register-wise max-merge HyperLogLog counters ($p = 14$ for $V \le 8,192$, $p = 12$ for $V \le 100,000$, $p = 10$ for $V > 100,000$) over $R = 16$ rounds ($R = 8$ when $V > 500,000$). |
+| **HyperBall Harmonic Centrality** | Boldi & Vigna (2013), *In-Core Computation of Geometric Centralities with HyperBall: A Hundred Billion Nodes and Beyond* | [`HyperBallHarmonic`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/centrality_approx.rs#L275-L520) evaluates $H(v) = \sum_{d=1}^{R} \frac{ | B(v, d) | - | B(v, d-1) | }{d}$ using exact 64-bit word `BitSet` unions when $V \le 8,192$ (`HYPERBALL_EXACT_THRESHOLD`) and register-wise max-merge HyperLogLog counters ($p = 14$ for $V \le 8,192$, $p = 12$ for $V \le 100,000$, $p = 10$ for $V > 100,000$) over $R = 16$ rounds ($R = 8$ when $V > 500,000$). |
 | **Temporal Change Coupling & Churn Hotspots** | Tornhill (2015), *Your Code as a Crime Scene*; Graves et al. (2000), *Predicting Fault Incidence Using Software Change History* | [`git_churn.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/git_churn.rs#L1-L220) streams `git log` over `--git-since` (default `90.days`), weights commit frequency by exponential recency decay $\times \log_2(1 + \text{cyclomatic\_complexity})$, and emits `EdgeType::CoChangesWith` edges between files modified together. |
 
 ---
@@ -67,15 +67,15 @@ This document specifies the **Macro Graph Centrality, Network Metrics, and Git C
 
 ### 3.1 Verified Centrality Constants (`centrality.rs` & `centrality_approx.rs`)
 
-| Constant | Value | Meaning |
-| :--- | :--- | :--- |
-| `PARALLEL_THRESHOLD` | `4_096` | Minimum graph size $V$ before Rayon parallel iterators activate (`par_iter`). |
-| `LARGE_GRAPH_PAGERANK_NODE_LIMIT` | `500_000` | Threshold above which `FastPageRank` switches from `(max_iter = 20, tol = 1e-6)` to `(max_iter = 8, tol = 1e-4)`. |
-| `DEFAULT_EXACT_CENTRALITY_LIMIT` | `500` | Maximum node count $V$ for exact $O(V \cdot E)$ Brandes betweenness before switching to `SampledBetweenness`. |
-| `DEFAULT_SAMPLE_PIVOTS` ($K$) | `512` | Number of pivot sources sampled by `SampledBetweenness` when $V > 500$. |
-| `HYPERBALL_EXACT_THRESHOLD` | `8_192` | Maximum node count $V$ for exact 64-bit word `BitSet` harmonic ball propagation (`hyperball_exact`). |
-| `HYPERLOGLOG_PRECISION` ($p$) | `14` (`12` / `10` adaptive) | HyperLogLog register precision ($m = 2^p$ bytes per node) when $V > 8,192$. |
-| `DEFAULT_HYPERBALL_ROUNDS` | `16` (`8` when $V > 500,000$) | Ball expansion rounds (`LARGE_GRAPH_HYPERBALL_ROUNDS = 8` above `LARGE_GRAPH_HYPERBALL_NODE_LIMIT = 500_000`). |
+| Constant                          | Value                         | Meaning                                                                                                           |
+|:----------------------------------|:------------------------------|:------------------------------------------------------------------------------------------------------------------|
+| `PARALLEL_THRESHOLD`              | `4_096`                       | Minimum graph size $V$ before Rayon parallel iterators activate (`par_iter`).                                     |
+| `LARGE_GRAPH_PAGERANK_NODE_LIMIT` | `500_000`                     | Threshold above which `FastPageRank` switches from `(max_iter = 20, tol = 1e-6)` to `(max_iter = 8, tol = 1e-4)`. |
+| `DEFAULT_EXACT_CENTRALITY_LIMIT`  | `500`                         | Maximum node count $V$ for exact $O(V \cdot E)$ Brandes betweenness before switching to `SampledBetweenness`.     |
+| `DEFAULT_SAMPLE_PIVOTS` ($K$)     | `512`                         | Number of pivot sources sampled by `SampledBetweenness` when $V > 500$.                                           |
+| `HYPERBALL_EXACT_THRESHOLD`       | `8_192`                       | Maximum node count $V$ for exact 64-bit word `BitSet` harmonic ball propagation (`hyperball_exact`).              |
+| `HYPERLOGLOG_PRECISION` ($p$)     | `14` (`12` / `10` adaptive)   | HyperLogLog register precision ($m = 2^p$ bytes per node) when $V > 8,192$.                                       |
+| `DEFAULT_HYPERBALL_ROUNDS`        | `16` (`8` when $V > 500,000$) | Ball expansion rounds (`LARGE_GRAPH_HYPERBALL_ROUNDS = 8` above `LARGE_GRAPH_HYPERBALL_NODE_LIMIT = 500_000`).    |
 
 ### 3.2 Columnar Persistence (`.rgctl/analysis_results.bin`)
 
@@ -142,13 +142,13 @@ rgctl metrics --churn -f json
 
 ### 4.3 Implementation Map
 
-| Component | Source File | Key Types & Functions |
-| :--- | :--- | :--- |
-| **PageRank & Exact Centrality** | [`crates/rgctl-analysis/src/centrality.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/centrality.rs) | `FastPageRank`, `PageRankConfig`, `NodeRole`, `CentralityCalculator` |
-| **Approximate Betweenness & Harmonic** | [`crates/rgctl-analysis/src/centrality_approx.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/centrality_approx.rs) | `SampledBetweenness`, `HyperBallHarmonic`, `ApproximateCentrality` |
-| **Git Churn & Co-Change Analysis** | [`crates/rgctl-analysis/src/git_churn.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/git_churn.rs) | `GitChurnAnalyzer`, `FileChurnMetrics` |
-| **Columnar Results Table** | [`crates/rgctl-analysis/src/results.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/results.rs) | `AnalysisResults`, `CentralityTable`, `CommunityTable` |
-| **CLI Metrics Command** | [`src/cli/metrics.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/src/cli/metrics.rs), [`src/cli/metrics_output.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/src/cli/metrics_output.rs) | `MetricsArgs`, `run`, `collect_churn_hotspots` |
+| Component                              | Source File                                                                                                                                                                                    | Key Types & Functions                                                |
+|:---------------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:---------------------------------------------------------------------|
+| **PageRank & Exact Centrality**        | [`crates/rgctl-analysis/src/centrality.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/centrality.rs)                                                              | `FastPageRank`, `PageRankConfig`, `NodeRole`, `CentralityCalculator` |
+| **Approximate Betweenness & Harmonic** | [`crates/rgctl-analysis/src/centrality_approx.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/centrality_approx.rs)                                                | `SampledBetweenness`, `HyperBallHarmonic`, `ApproximateCentrality`   |
+| **Git Churn & Co-Change Analysis**     | [`crates/rgctl-analysis/src/git_churn.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/git_churn.rs)                                                                | `GitChurnAnalyzer`, `FileChurnMetrics`                               |
+| **Columnar Results Table**             | [`crates/rgctl-analysis/src/results.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/results.rs)                                                                    | `AnalysisResults`, `CentralityTable`, `CommunityTable`               |
+| **CLI Metrics Command**                | [`src/cli/metrics.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/src/cli/metrics.rs), [`src/cli/metrics_output.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/src/cli/metrics_output.rs) | `MetricsArgs`, `run`, `collect_churn_hotspots`                       |
 
 ---
 

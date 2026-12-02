@@ -40,17 +40,10 @@
       "severity": "required",
       "unique": true,
       "exact_callees": [],
-      "exact_callers": [
-        "correctness_mid"
-      ],
+      "exact_callers": ["correctness_mid"],
       "blast": {
-        "exact_direct_callers": [
-          "correctness_mid"
-        ],
-        "must_include_impact": [
-          "correctness_mid",
-          "correctness_root"
-        ],
+        "exact_direct_callers": ["correctness_mid"],
+        "must_include_impact": ["correctness_mid", "correctness_root"],
         "min_impact_zone": 2
       },
       "cfg": {
@@ -69,23 +62,15 @@
       },
       "severity": "required",
       "unique": true,
-      "exact_callees": [
-        "correctness_leaf"
-      ],
-      "exact_callers": [
-        "correctness_root"
-      ],
+      "exact_callees": ["correctness_leaf"],
+      "exact_callers": ["correctness_root"],
       "blast": {
-        "exact_direct_callers": [
-          "correctness_root"
-        ],
+        "exact_direct_callers": ["correctness_root"],
         "min_impact_zone": 1
       },
       "cfg": {
         "min_blocks": 2,
-        "statements_contain": [
-          "correctness_leaf"
-        ]
+        "statements_contain": ["correctness_leaf"]
       },
       "pdg": {
         "min_nodes": 1
@@ -100,16 +85,12 @@
       },
       "severity": "required",
       "unique": true,
-      "exact_callees": [
-        "correctness_mid"
-      ],
+      "exact_callees": ["correctness_mid"],
       "exact_callers": [],
       "cfg": {
         "min_blocks": 4,
         "min_edges": 4,
-        "statements_contain": [
-          "correctness_mid"
-        ]
+        "statements_contain": ["correctness_mid"]
       },
       "pdg": {
         "min_nodes": 2,
@@ -125,18 +106,10 @@
       },
       "severity": "required",
       "unique": true,
-      "exact_callers": [
-        "correctness_left",
-        "correctness_right"
-      ],
+      "exact_callers": ["correctness_left", "correctness_right"],
       "blast": {
-        "exact_direct_callers": [
-          "correctness_left",
-          "correctness_right"
-        ],
-        "must_include_impact": [
-          "correctness_diamond"
-        ],
+        "exact_direct_callers": ["correctness_left", "correctness_right"],
+        "must_include_impact": ["correctness_diamond"],
         "min_impact_zone": 3
       }
     },
@@ -177,22 +150,14 @@
         "file": "modules/profile/manifests/correctness.pp",
         "line": 56,
         "variable": "final_out",
-        "must_contain": [
-          "seed_input",
-          "step_val"
-        ],
-        "must_exclude": [
-          "999"
-        ]
+        "must_contain": ["seed_input", "step_val"],
+        "must_exclude": ["999"]
       },
       "flows": {
         "file": "modules/profile/manifests/correctness.pp",
         "line": 54,
         "variable": "step_val",
-        "must_contain": [
-          "alias_val",
-          "final_out"
-        ]
+        "must_contain": ["alias_val", "final_out"]
       }
     },
     "v2CloneBloomA": {
@@ -203,12 +168,8 @@
       "unique": true,
       "clones": {
         "mode": "bloom",
-        "group_with": [
-          "v2_clone_bloom_b"
-        ],
-        "not_grouped_with": [
-          "correctness_leaf"
-        ]
+        "group_with": ["v2_clone_bloom_b"],
+        "not_grouped_with": ["correctness_leaf"]
       }
     },
     "v2TaintExec": {
@@ -221,9 +182,7 @@
         "sink": "command =>",
         "source": "external",
         "min_flows": 1,
-        "must_contain": [
-          "taint_unsafe_exec"
-        ]
+        "must_contain": ["taint_unsafe_exec"]
       }
     },
     "v2SemanticLedger": {
@@ -232,23 +191,17 @@
       },
       "severity": "required",
       "unique": true,
-      "exact_callees": [
-        "archive_chargeback_audit"
-      ],
+      "exact_callees": ["archive_chargeback_audit"],
       "semantic": {
         "query": "reconcile chargeback ledger",
         "top3_contains": "reconcile_chargeback_ledger",
-        "neighbor_names": [
-          "archive_chargeback_audit"
-        ]
+        "neighbor_names": ["archive_chargeback_audit"]
       },
       "review": {
         "file": "modules/profile/manifests/correctness.pp",
         "find": "  42",
         "replace": "  43",
-        "must_contain": [
-          "correctness_mid"
-        ]
+        "must_contain": ["correctness_mid"]
       }
     },
     "tier1_lexical_binding_helper": {
@@ -304,15 +257,17 @@
         "file_suffix": "correctness/binding_targets.pp",
         "language": "puppet"
       },
-      "exact_callees": [
-        "binding_helper"
-      ]
+      "exact_callees": ["binding_helper"]
     }
   },
   "dead_code": {
     "severity": "required",
     "entry_point": "correctness_root",
-    "reachable_with_entry_point": ["correctness_root", "correctness_mid", "correctness_leaf"],
+    "reachable_with_entry_point": [
+      "correctness_root",
+      "correctness_mid",
+      "correctness_leaf"
+    ],
     "must_contain": [
       {
         "name": "correctness_root",
@@ -326,20 +281,13 @@
         "confidence": "high"
       }
     ],
-    "must_not_contain": [
-      "correctness_mid",
-      "correctness_leaf"
-    ]
+    "must_not_contain": ["correctness_mid", "correctness_leaf"]
   },
   "invariants": {
     "B1_blast_vs_calls": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessLeaf",
-        "correctnessMid",
-        "correctnessShared"
-      ]
+      "symbols": ["correctnessLeaf", "correctnessMid", "correctnessShared"]
     },
     "B2_gql_calls_nonzero": {
       "enabled": true,
@@ -348,11 +296,7 @@
     "B5_inspect_cfg": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid",
-        "correctnessLeaf"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid", "correctnessLeaf"]
     },
     "B6_cfg_vs_calls": {
       "enabled": true,
@@ -360,44 +304,28 @@
       "pairs": [
         {
           "symbol": "correctnessRoot",
-          "expected_callees": [
-            "correctness_mid"
-          ]
+          "expected_callees": ["correctness_mid"]
         },
         {
           "symbol": "correctnessMid",
-          "expected_callees": [
-            "correctness_leaf"
-          ]
+          "expected_callees": ["correctness_leaf"]
         }
       ]
     },
     "B7_pdg_vs_cfg": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid",
-        "correctnessLeaf"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid", "correctnessLeaf"]
     },
     "B8_dom_vs_cfg": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid",
-        "correctnessLeaf"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid", "correctnessLeaf"]
     },
     "B9_canonical_identity": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid",
-        "correctnessLeaf"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid", "correctnessLeaf"]
     }
   },
   "analytics": {
@@ -405,9 +333,6 @@
     "root": "correctness_root",
     "mid": "correctness_mid",
     "leaf": "correctness_leaf",
-    "separate": [
-      "clique_alpha_a",
-      "clique_beta_a"
-    ]
+    "separate": ["clique_alpha_a", "clique_beta_a"]
   }
 }

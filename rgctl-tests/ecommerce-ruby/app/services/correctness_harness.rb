@@ -20,7 +20,7 @@ class V2OrderLedger < V2BaseLedger
   end
 
   def audit_weight
-    read_balance()
+    read_balance
   end
 end
 
@@ -47,11 +47,11 @@ def correctness_leaf
 end
 
 def correctness_mid
-  correctness_leaf() + 1
+  correctness_leaf + 1
 end
 
 def correctness_root(flag)
-  value = correctness_mid()
+  value = correctness_mid
   if flag
     return value * 2
   end
@@ -63,15 +63,15 @@ def correctness_shared
 end
 
 def correctness_left
-  correctness_shared()
+  correctness_shared
 end
 
 def correctness_right
-  correctness_shared()
+  correctness_shared
 end
 
 def correctness_diamond
-  correctness_left() + correctness_right()
+  correctness_left + correctness_right
 end
 
 def cfg_while_loop(limit)
@@ -96,7 +96,7 @@ end
 def cfg_begin_rescue(input)
   begin
     if input < 0
-      raise 'neg'
+      raise "neg"
     end
     input + 1
   rescue StandardError
@@ -126,7 +126,7 @@ def archive_chargeback_audit
 end
 
 def reconcile_chargeback_ledger
-  archive_chargeback_audit() + 1
+  archive_chargeback_audit + 1
 end
 
 def clique_alpha_b
@@ -134,7 +134,7 @@ def clique_alpha_b
 end
 
 def clique_alpha_a
-  clique_alpha_b() + 1
+  clique_alpha_b + 1
 end
 
 def clique_beta_b
@@ -142,5 +142,5 @@ def clique_beta_b
 end
 
 def clique_beta_a
-  clique_beta_b() + 1
+  clique_beta_b + 1
 end

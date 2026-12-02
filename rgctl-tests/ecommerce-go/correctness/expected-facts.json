@@ -109,13 +109,13 @@
         "to": "binding_helper",
         "severity": "required"
       },
-    {
-      "edge": "calls",
-      "from": "binding_after",
-      "to": "binding_helper",
-      "severity": "required"
-    }
-  ],
+      {
+        "edge": "calls",
+        "from": "binding_after",
+        "to": "binding_helper",
+        "severity": "required"
+      }
+    ],
     "forbidden_edges": [
       {
         "from": "internal.modulequalification.first.demo.PackageRun",
@@ -321,9 +321,7 @@
         "exact_name": "LfPkgCaller",
         "file_suffix": "calls_basic.go"
       },
-      "exact_callees": [
-        "LfPkgCallee"
-      ],
+      "exact_callees": ["LfPkgCallee"],
       "exact_callers": []
     },
     "lf_checkout": {
@@ -337,9 +335,7 @@
         "exact_name": "Checkout",
         "file_suffix": "methods.go"
       },
-      "exact_callees": [
-        "validate"
-      ],
+      "exact_callees": ["validate"],
       "notes": "LF-02 same-type method CALLS + receiver FQN"
     },
     "lf_orchestrator_run": {
@@ -353,9 +349,7 @@
         "exact_name": "Run",
         "file_suffix": "methods.go"
       },
-      "exact_callees": [
-        "ListItems"
-      ],
+      "exact_callees": ["ListItems"],
       "notes": "LF-03: must resolve to LfBetaStore.ListItems (see tests/go_langfeatures.rs)"
     },
     "lf_runtime_start": {
@@ -369,9 +363,7 @@
         "exact_name": "Start",
         "file_suffix": "interfaces.go"
       },
-      "exact_callees": [
-        "RunSandbox"
-      ],
+      "exact_callees": ["RunSandbox"],
       "notes": "LF-04 interface method CALLS"
     },
     "lf_use_base": {
@@ -385,9 +377,7 @@
         "exact_name": "UseBase",
         "file_suffix": "embedding.go"
       },
-      "exact_callees": [
-        "BaseMethod"
-      ],
+      "exact_callees": ["BaseMethod"],
       "notes": "LF-07 promoted/embed method CALLS"
     },
     "lf_var_flow": {
@@ -439,9 +429,7 @@
         "exact_name": "LfUseGeneric",
         "file_suffix": "generics.go"
       },
-      "exact_callees": [
-        "LfIdentity"
-      ],
+      "exact_callees": ["LfIdentity"],
       "notes": "LF-16 generic call by name"
     },
     "lf_imports_probe": {
@@ -455,9 +443,7 @@
         "exact_name": "LfImportsProbe",
         "file_suffix": "imports_probe.go"
       },
-      "exact_callees": [
-        "NowISO"
-      ],
+      "exact_callees": ["NowISO"],
       "notes": "LF-17: NowISO via internal import; Import/const/IMPLEMENTS asserted in go_langfeatures"
     },
     "lf_spawn": {
@@ -471,9 +457,7 @@
         "exact_name": "LfSpawn",
         "file_suffix": "control.go"
       },
-      "exact_callees": [
-        "lfSpawnedWork"
-      ],
+      "exact_callees": ["lfSpawnedWork"],
       "notes": "LF-15 go statement call edge"
     },
     "correctnessRoot": {
@@ -489,61 +473,34 @@
         "file_suffix": "harness.go",
         "qualified_name": "internal.correctness.CorrectnessRoot"
       },
-      "exact_callees": [
-        "CorrectnessMid"
-      ],
+      "exact_callees": ["CorrectnessMid"],
       "exact_callers": [],
       "blast": {
         "exact_direct_callers": [],
         "exact_impact_zone": []
       },
       "ast": {
-        "must_call": [
-          "CorrectnessMid"
-        ],
-        "statements_contain": [
-          "value := CorrectnessMid()",
-          "flag"
-        ],
-        "statement_kinds_any": [
-          "Declaration",
-          "Branch",
-          "Return"
-        ]
+        "must_call": ["CorrectnessMid"],
+        "statements_contain": ["value := CorrectnessMid()", "flag"],
+        "statement_kinds_any": ["Declaration", "Branch", "Return"]
       },
       "cfg": {
         "exact_block_count": 6,
         "exact_edge_count": 5,
-        "exact_edge_kinds": [
-          "iffalse",
-          "iftrue",
-          "next",
-          "return",
-          "return"
-        ],
-        "statements_contain": [
-          "CorrectnessMid()"
-        ]
+        "exact_edge_kinds": ["iffalse", "iftrue", "next", "return", "return"],
+        "statements_contain": ["CorrectnessMid()"]
       },
       "pdg": {
         "exact_data_deps": 2,
         "exact_control_deps": 2,
         "exact_node_count": 4,
-        "exact_node_kinds": [
-          "Branch",
-          "Declaration",
-          "Return",
-          "Return"
-        ],
+        "exact_node_kinds": ["Branch", "Declaration", "Return", "Return"],
         "data_edges": [
           {
             "variable": "value"
           }
         ],
-        "node_labels_contain": [
-          "CorrectnessMid()",
-          "value * 2"
-        ]
+        "node_labels_contain": ["CorrectnessMid()", "value * 2"]
       },
       "dom": {
         "exact_block_count": 6,
@@ -572,49 +529,29 @@
         "file_suffix": "harness.go",
         "qualified_name": "internal.correctness.CorrectnessMid"
       },
-      "exact_callees": [
-        "CorrectnessLeaf"
-      ],
-      "exact_callers": [
-        "CorrectnessRoot"
-      ],
+      "exact_callees": ["CorrectnessLeaf"],
+      "exact_callers": ["CorrectnessRoot"],
       "blast": {
-        "exact_direct_callers": [
-          "CorrectnessRoot"
-        ],
-        "exact_impact_zone": [
-          "CorrectnessRoot"
-        ],
+        "exact_direct_callers": ["CorrectnessRoot"],
+        "exact_impact_zone": ["CorrectnessRoot"],
         "min_score": 0.1
       },
       "ast": {
-        "must_call": [
-          "CorrectnessLeaf"
-        ],
-        "statements_contain": [
-          "return CorrectnessLeaf() + 1"
-        ],
-        "exact_statement_kinds": [
-          "Return"
-        ]
+        "must_call": ["CorrectnessLeaf"],
+        "statements_contain": ["return CorrectnessLeaf() + 1"],
+        "exact_statement_kinds": ["Return"]
       },
       "cfg": {
         "exact_block_count": 2,
         "exact_edge_count": 1,
-        "exact_edge_kinds": [
-          "return"
-        ]
+        "exact_edge_kinds": ["return"]
       },
       "pdg": {
         "exact_data_deps": 0,
         "exact_control_deps": 0,
         "exact_node_count": 1,
-        "exact_node_kinds": [
-          "Return"
-        ],
-        "node_labels_contain": [
-          "CorrectnessLeaf()"
-        ]
+        "exact_node_kinds": ["Return"],
+        "node_labels_contain": ["CorrectnessLeaf()"]
       },
       "dom": {
         "exact_block_count": 2,
@@ -644,41 +581,26 @@
         "qualified_name": "internal.correctness.CorrectnessLeaf"
       },
       "exact_callees": [],
-      "exact_callers": [
-        "CorrectnessMid"
-      ],
+      "exact_callers": ["CorrectnessMid"],
       "blast": {
-        "exact_direct_callers": [
-          "CorrectnessMid"
-        ],
-        "exact_impact_zone": [
-          "CorrectnessMid",
-          "CorrectnessRoot"
-        ],
+        "exact_direct_callers": ["CorrectnessMid"],
+        "exact_impact_zone": ["CorrectnessMid", "CorrectnessRoot"],
         "min_score": 0.1
       },
       "ast": {
-        "statements_contain": [
-          "return 42"
-        ],
-        "exact_statement_kinds": [
-          "Return"
-        ]
+        "statements_contain": ["return 42"],
+        "exact_statement_kinds": ["Return"]
       },
       "cfg": {
         "exact_block_count": 2,
         "exact_edge_count": 1,
-        "exact_edge_kinds": [
-          "return"
-        ]
+        "exact_edge_kinds": ["return"]
       },
       "pdg": {
         "exact_data_deps": 0,
         "exact_control_deps": 0,
         "exact_node_count": 1,
-        "exact_node_kinds": [
-          "Return"
-        ]
+        "exact_node_kinds": ["Return"]
       },
       "dom": {
         "exact_block_count": 2
@@ -700,10 +622,7 @@
       },
       "cfg": {
         "min_blocks": 6,
-        "statements_contain": [
-          "a",
-          "b"
-        ]
+        "statements_contain": ["a", "b"]
       }
     },
     "lf_for_continue": {
@@ -722,9 +641,7 @@
       },
       "cfg": {
         "min_blocks": 8,
-        "statements_contain": [
-          "continue"
-        ]
+        "statements_contain": ["continue"]
       }
     },
     "v2LedgerBalance": {
@@ -734,17 +651,11 @@
       },
       "severity": "required",
       "unique": true,
-      "exact_callees": [
-        "V2FreeHelper"
-      ],
+      "exact_callees": ["V2FreeHelper"],
       "mutations": {
         "type": "V2OrderLedger",
-        "must_contain": [
-          "ApplyAdjustment"
-        ],
-        "must_exclude": [
-          "CorrectnessLeaf"
-        ]
+        "must_contain": ["ApplyAdjustment"],
+        "must_exclude": ["CorrectnessLeaf"]
       }
     },
     "v2AuditWeightImpl": {
@@ -755,16 +666,10 @@
       },
       "severity": "required",
       "unique": true,
-      "exact_callees": [
-        "ReadBalance"
-      ],
+      "exact_callees": ["ReadBalance"],
       "mro": {
-        "extends": [
-          "V2BaseLedger"
-        ],
-        "implements": [
-          "V2AuditPolicy"
-        ]
+        "extends": ["V2BaseLedger"],
+        "implements": ["V2AuditPolicy"]
       }
     },
     "v2SliceFlowProbe": {
@@ -777,22 +682,14 @@
         "file": "internal/correctness/harness.go",
         "line": 68,
         "variable": "finalOut",
-        "must_contain": [
-          "seedInput",
-          "stepVal"
-        ],
-        "must_exclude": [
-          "999"
-        ]
+        "must_contain": ["seedInput", "stepVal"],
+        "must_exclude": ["999"]
       },
       "flows": {
         "file": "internal/correctness/harness.go",
         "line": 66,
         "variable": "stepVal",
-        "must_contain": [
-          "aliasVal",
-          "finalOut"
-        ]
+        "must_contain": ["aliasVal", "finalOut"]
       }
     },
     "v2CloneBloomA": {
@@ -803,12 +700,8 @@
       "unique": true,
       "clones": {
         "mode": "bloom",
-        "group_with": [
-          "V2CloneBloomB"
-        ],
-        "not_grouped_with": [
-          "CorrectnessLeaf"
-        ]
+        "group_with": ["V2CloneBloomB"],
+        "not_grouped_with": ["CorrectnessLeaf"]
       }
     },
     "v2SemanticLedger": {
@@ -817,23 +710,17 @@
       },
       "severity": "required",
       "unique": true,
-      "exact_callees": [
-        "ArchiveChargebackAudit"
-      ],
+      "exact_callees": ["ArchiveChargebackAudit"],
       "semantic": {
         "query": "reconcile chargeback ledger",
         "top3_contains": "ReconcileChargebackLedger",
-        "neighbor_names": [
-          "ArchiveChargebackAudit"
-        ]
+        "neighbor_names": ["ArchiveChargebackAudit"]
       },
       "review": {
         "file": "internal/correctness/harness.go",
         "find": "return 42",
         "replace": "return 43",
-        "must_contain": [
-          "CorrectnessMid"
-        ]
+        "must_contain": ["CorrectnessMid"]
       }
     },
     "qualification_first_PackageRun": {
@@ -849,9 +736,7 @@
         "language": "go",
         "qualified_name": "internal.modulequalification.first.demo.PackageRun"
       },
-      "exact_callees": [
-        "PackageHelper"
-      ],
+      "exact_callees": ["PackageHelper"],
       "exact_callers": []
     },
     "qualification_first_PackageHelper": {
@@ -892,9 +777,7 @@
         "language": "go",
         "qualified_name": "internal.modulequalification.second.demo.PackageRun"
       },
-      "exact_callees": [
-        "PackageHelper"
-      ],
+      "exact_callees": ["PackageHelper"],
       "exact_callers": []
     },
     "qualification_second_demo_PackageHelper": {
@@ -983,9 +866,7 @@
         "language": "go",
         "qualified_name": "internal.modulequalification.first.demo.PackageBoundaries"
       },
-      "exact_callees": [
-        "PackageHelper"
-      ],
+      "exact_callees": ["PackageHelper"],
       "exact_callers": []
     },
     "qualification_first_PackageNestedType": {
@@ -1001,9 +882,7 @@
         "language": "go",
         "qualified_name": "internal.modulequalification.first.demo.PackageNestedType"
       },
-      "exact_callees": [
-        "PackageHelper"
-      ],
+      "exact_callees": ["PackageHelper"],
       "exact_callers": []
     },
     "qualification_first_PackageRange": {
@@ -1019,9 +898,7 @@
         "language": "go",
         "qualified_name": "internal.modulequalification.first.demo.PackageRange"
       },
-      "exact_callees": [
-        "PackageHelper"
-      ],
+      "exact_callees": ["PackageHelper"],
       "exact_callers": []
     },
     "qualification_first_PackageSelect": {
@@ -1037,9 +914,7 @@
         "language": "go",
         "qualified_name": "internal.modulequalification.first.demo.PackageSelect"
       },
-      "exact_callees": [
-        "PackageHelper"
-      ],
+      "exact_callees": ["PackageHelper"],
       "exact_callers": []
     },
     "qualification_first_PackageCondition": {
@@ -1055,9 +930,7 @@
         "language": "go",
         "qualified_name": "internal.modulequalification.first.demo.PackageCondition"
       },
-      "exact_callees": [
-        "PackageHelper"
-      ],
+      "exact_callees": ["PackageHelper"],
       "exact_callers": []
     },
     "qualification_first_PackageTypeSwitch": {
@@ -1073,9 +946,7 @@
         "language": "go",
         "qualified_name": "internal.modulequalification.first.demo.PackageTypeSwitch"
       },
-      "exact_callees": [
-        "PackageHelper"
-      ],
+      "exact_callees": ["PackageHelper"],
       "exact_callers": []
     },
     "qualification_second_demo_PackageParameter": {
@@ -1139,9 +1010,7 @@
         "language": "go",
         "qualified_name": "internal.modulequalification.second.demo.PackageBoundaries"
       },
-      "exact_callees": [
-        "PackageHelper"
-      ],
+      "exact_callees": ["PackageHelper"],
       "exact_callers": []
     },
     "qualification_second_demo_PackageNestedType": {
@@ -1157,9 +1026,7 @@
         "language": "go",
         "qualified_name": "internal.modulequalification.second.demo.PackageNestedType"
       },
-      "exact_callees": [
-        "PackageHelper"
-      ],
+      "exact_callees": ["PackageHelper"],
       "exact_callers": []
     },
     "qualification_second_demo_PackageRange": {
@@ -1175,9 +1042,7 @@
         "language": "go",
         "qualified_name": "internal.modulequalification.second.demo.PackageRange"
       },
-      "exact_callees": [
-        "PackageHelper"
-      ],
+      "exact_callees": ["PackageHelper"],
       "exact_callers": []
     },
     "qualification_second_demo_PackageSelect": {
@@ -1193,9 +1058,7 @@
         "language": "go",
         "qualified_name": "internal.modulequalification.second.demo.PackageSelect"
       },
-      "exact_callees": [
-        "PackageHelper"
-      ],
+      "exact_callees": ["PackageHelper"],
       "exact_callers": []
     },
     "qualification_second_demo_PackageCondition": {
@@ -1211,9 +1074,7 @@
         "language": "go",
         "qualified_name": "internal.modulequalification.second.demo.PackageCondition"
       },
-      "exact_callees": [
-        "PackageHelper"
-      ],
+      "exact_callees": ["PackageHelper"],
       "exact_callers": []
     },
     "qualification_second_demo_PackageTypeSwitch": {
@@ -1229,9 +1090,7 @@
         "language": "go",
         "qualified_name": "internal.modulequalification.second.demo.PackageTypeSwitch"
       },
-      "exact_callees": [
-        "PackageHelper"
-      ],
+      "exact_callees": ["PackageHelper"],
       "exact_callers": []
     },
     "qualification_first_PackageLiteral": {
@@ -1295,9 +1154,7 @@
         "language": "go",
         "qualified_name": "internal.modulequalification.first.demo.PackageParenDirect"
       },
-      "exact_callees": [
-        "PackageHelper"
-      ],
+      "exact_callees": ["PackageHelper"],
       "exact_callers": []
     },
     "qualification_second_demo_PackageParen": {
@@ -1329,9 +1186,7 @@
         "language": "go",
         "qualified_name": "internal.modulequalification.second.demo.PackageParenDirect"
       },
-      "exact_callees": [
-        "PackageHelper"
-      ],
+      "exact_callees": ["PackageHelper"],
       "exact_callers": []
     },
     "tier1_lexical_binding_helper": {
@@ -1387,9 +1242,7 @@
         "file_suffix": "correctness/binding_targets.go",
         "language": "go"
       },
-      "exact_callees": [
-        "binding_helper"
-      ]
+      "exact_callees": ["binding_helper"]
     },
     "tier1_lexical_binding_after": {
       "match": {
@@ -1403,9 +1256,7 @@
         "file_suffix": "correctness/binding_targets.go",
         "language": "go"
       },
-      "exact_callees": [
-        "binding_helper"
-      ]
+      "exact_callees": ["binding_helper"]
     }
   },
   "dead_code": {
@@ -1435,10 +1286,7 @@
     "B1_blast_vs_calls": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessLeaf",
-        "correctnessMid"
-      ]
+      "symbols": ["correctnessLeaf", "correctnessMid"]
     },
     "B2_gql_calls_nonzero": {
       "enabled": true,
@@ -1447,46 +1295,27 @@
     "B5_inspect_cfg_present": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid",
-        "correctnessLeaf"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid", "correctnessLeaf"]
     },
     "B6_cfg_calls_subset_of_calls_edges": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid"]
     },
     "B7_pdg_lines_subset_cfg": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid",
-        "correctnessLeaf"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid", "correctnessLeaf"]
     },
     "B8_dom_blocks_match_cfg": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid",
-        "correctnessLeaf"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid", "correctnessLeaf"]
     },
     "B9_blast_target_name": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid",
-        "correctnessLeaf"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid", "correctnessLeaf"]
     }
   },
   "analytics": {
@@ -1494,9 +1323,6 @@
     "root": "CorrectnessRoot",
     "mid": "CorrectnessMid",
     "leaf": "CorrectnessLeaf",
-    "separate": [
-      "CliqueAlphaA",
-      "CliqueBetaA"
-    ]
+    "separate": ["CliqueAlphaA", "CliqueBetaA"]
   }
 }

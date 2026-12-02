@@ -50,11 +50,11 @@ This document specifies the **Sign-Quantized Semantic Search, Structural Token-B
 
 ## 2. Theoretical Foundations Mapped to `rgctl`
 
-| Concept | Theoretical Origin | How `rgctl` Applies It in Rust |
-| :--- | :--- | :--- |
-| **1-Bit Sign Random Projections (SimHash / Charikar LSH)** | Charikar (2002), *Similarity Estimation Techniques from Rounding Algorithms* (*STOC*) | [`semantic_search.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/semantic_search.rs#L1-L260) quantizes 256-dimensional `f32` embeddings (`1,024 bytes`) into 256-bit packed `[u64; 4]` signatures (`32 bytes` — a $32\times$ memory reduction), approximating cosine similarity via hardware `u64::count_ones(a ^ b)` (`POPCNT`). |
-| **Knowledge Distillation into Static Token Projections** | Hinton, Vinyals & Dean (2015); Static word/subtoken projection distillation | Default `--embedder vocab` ([`semantic_vocab.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/semantic_vocab.rs#L1-L180)) uses a compiled 256-d token projection table distilled from the neural `code-daemon` teacher (`rgctl semantic distill`), running at $>100,000$ functions/sec on CPU with zero external model files or ONNX runtime dependencies. |
-| **Graph Signal Diffusion (Jacobi Graph Convolution)** | Kipf & Welling (2017); Personalized PageRank feature propagation | When `--diffuse` is passed, [`semantic_diffuse.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/semantic_diffuse.rs#L1-L140) performs $T = 2$ iterations of Jacobi smoothing $\mathbf{h}_u^{(t+1)} = (1 - \alpha)\mathbf{h}_u^{(t)} + \alpha \frac{1}{|N(u)|}\sum_{v \in N(u)} \mathbf{h}_v^{(t)}$ ($\alpha = 0.25$) over the call graph prior to 1-bit sign quantization. |
+| Concept                                                    | Theoretical Origin                                                                    | How `rgctl` Applies It in Rust                                                                                                                                                                                                                                                                                                                                                        |
+|:-----------------------------------------------------------|:--------------------------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **1-Bit Sign Random Projections (SimHash / Charikar LSH)** | Charikar (2002), *Similarity Estimation Techniques from Rounding Algorithms* (*STOC*) | [`semantic_search.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/semantic_search.rs#L1-L260) quantizes 256-dimensional `f32` embeddings (`1,024 bytes`) into 256-bit packed `[u64; 4]` signatures (`32 bytes` — a $32\times$ memory reduction), approximating cosine similarity via hardware `u64::count_ones(a ^ b)` (`POPCNT`).                        |
+| **Knowledge Distillation into Static Token Projections**   | Hinton, Vinyals & Dean (2015); Static word/subtoken projection distillation           | Default `--embedder vocab` ([`semantic_vocab.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/semantic_vocab.rs#L1-L180)) uses a compiled 256-d token projection table distilled from the neural `code-daemon` teacher (`rgctl semantic distill`), running at $>100,000$ functions/sec on CPU with zero external model files or ONNX runtime dependencies. |
+| **Graph Signal Diffusion (Jacobi Graph Convolution)** | Kipf & Welling (2017); Personalized PageRank feature propagation | When `--diffuse` is passed, [`semantic_diffuse.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/semantic_diffuse.rs#L1-L140) performs $T = 2$ iterations of Jacobi smoothing $\mathbf{h}_u^{(t+1)} = (1 - \alpha)\mathbf{h}_u^{(t)} + \alpha \frac{1}{ | N(u) | }\sum_{v \in N(u)} \mathbf{h}_v^{(t)}$ ($\alpha = 0.25$) over the call graph prior to 1-bit sign quantization. |
 | **Reciprocal / Linear Multi-Signal Late Fusion** | Cormack, Clarke & Buettcher (2009); Hybrid Lexical-Dense Retrieval | [`semantic_fusion.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/semantic_fusion.rs#L1-L210) re-ranks the top-256 Hamming candidates by combining semantic Hamming similarity, exact subtoken name overlap, 256-bit `token_bloom` sketch Jaccard similarity, PageRank, and Blast Radius. |
 
 ---
@@ -70,12 +70,12 @@ Implemented in [`crates/rgctl-graph/src/structural_sketch.rs`](file:///Users/ssh
 
 ### 3.2 `.rgctl/semantic_index.bin` Binary Layout
 
-| Field | Type | Description |
-| :--- | :--- | :--- |
-| `magic` / `version` | `[u8; 4]` / `u32` | Binary format version header |
-| `model_id` | `String` | Embedder & option fingerprint (e.g. `vocab-accumulate-v2:256:decl` or `code-daemon:256:bodies:diffuse`) |
-| `dimensions` | `u32` | Bit width of quantized signatures (default `256` = `32 bytes` per row) |
-| `rows` | `Vec<SemanticRow>` | `node_id: Uuid`, `code_hash: [u8; 32]`, `bits: Vec<u8>` (`32 bytes`), plus cached `token_bloom: [u64; 4]` |
+| Field               | Type               | Description                                                                                               |
+|:--------------------|:-------------------|:----------------------------------------------------------------------------------------------------------|
+| `magic` / `version` | `[u8; 4]` / `u32`  | Binary format version header                                                                              |
+| `model_id`          | `String`           | Embedder & option fingerprint (e.g. `vocab-accumulate-v2:256:decl` or `code-daemon:256:bodies:diffuse`)   |
+| `dimensions`        | `u32`              | Bit width of quantized signatures (default `256` = `32 bytes` per row)                                    |
+| `rows`              | `Vec<SemanticRow>` | `node_id: Uuid`, `code_hash: [u8; 32]`, `bits: Vec<u8>` (`32 bytes`), plus cached `token_bloom: [u64; 4]` |
 
 ---
 
@@ -132,14 +132,14 @@ Implemented in [`src/cli/semantic_output.rs`](file:///Users/sshaaf/git/rust/rgct
 
 ### 4.3 Implementation Map
 
-| Component | Source File | Key Types & Functions |
-| :--- | :--- | :--- |
-| **Hamming Index & Search** | [`crates/rgctl-analysis/src/semantic_search.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/semantic_search.rs) | `SemanticIndex`, `SemanticRow`, `DEFAULT_EMBEDDING_DIMENSIONS` (`256`), `DEFAULT_CANDIDATE_POOL` (`256`) |
-| **Vocab Projection Embedder** | [`crates/rgctl-analysis/src/semantic_vocab.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/semantic_vocab.rs) | `VocabEmbedder`, `distill_vocab_matrix` |
-| **Call-Graph Jacobi Diffusion** | [`crates/rgctl-analysis/src/semantic_diffuse.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/semantic_diffuse.rs) | `diffuse_embeddings` |
-| **Late Fusion & Hybrid Expansion** | [`crates/rgctl-analysis/src/semantic_fusion.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/semantic_fusion.rs), [`semantic_hybrid.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/semantic_hybrid.rs) | `fuse_candidates`, `expand_call_neighborhood` |
-| **256-Bit Token Bloom Sketch** | [`crates/rgctl-graph/src/structural_sketch.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-graph/src/structural_sketch.rs) | `compute_token_bloom`, `bloom_jaccard` |
-| **CLI & HTTP Endpoints** | [`src/cli/semantic.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/src/cli/semantic.rs), [`src/cli/semantic_api.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/src/cli/semantic_api.rs) | `SemanticCommands`, `GET /api/semantic/status`, `POST /api/semantic/query` |
+| Component                          | Source File                                                                                                                                                                                                                                                    | Key Types & Functions                                                                                    |
+|:-----------------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:---------------------------------------------------------------------------------------------------------|
+| **Hamming Index & Search**         | [`crates/rgctl-analysis/src/semantic_search.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/semantic_search.rs)                                                                                                                    | `SemanticIndex`, `SemanticRow`, `DEFAULT_EMBEDDING_DIMENSIONS` (`256`), `DEFAULT_CANDIDATE_POOL` (`256`) |
+| **Vocab Projection Embedder**      | [`crates/rgctl-analysis/src/semantic_vocab.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/semantic_vocab.rs)                                                                                                                      | `VocabEmbedder`, `distill_vocab_matrix`                                                                  |
+| **Call-Graph Jacobi Diffusion**    | [`crates/rgctl-analysis/src/semantic_diffuse.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/semantic_diffuse.rs)                                                                                                                  | `diffuse_embeddings`                                                                                     |
+| **Late Fusion & Hybrid Expansion** | [`crates/rgctl-analysis/src/semantic_fusion.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/semantic_fusion.rs), [`semantic_hybrid.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/semantic_hybrid.rs) | `fuse_candidates`, `expand_call_neighborhood`                                                            |
+| **256-Bit Token Bloom Sketch**     | [`crates/rgctl-graph/src/structural_sketch.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-graph/src/structural_sketch.rs)                                                                                                                      | `compute_token_bloom`, `bloom_jaccard`                                                                   |
+| **CLI & HTTP Endpoints**           | [`src/cli/semantic.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/src/cli/semantic.rs), [`src/cli/semantic_api.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/src/cli/semantic_api.rs)                                                                   | `SemanticCommands`, `GET /api/semantic/status`, `POST /api/semantic/query`                               |
 
 ---
 

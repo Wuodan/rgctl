@@ -1,1 +1,3 @@
-struct Box { int value, other; };
+struct Box {
+  int value, other;
+};

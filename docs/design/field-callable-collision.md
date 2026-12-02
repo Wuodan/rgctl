@@ -6,12 +6,12 @@ Enabling fields previously reduced function counts in four profiling corpora.
 A replay of extractor output through the old insertion rule, with CFG entirely
 absent, reproduced every lost declaration:
 
-| Corpus | Functions suppressed by fields | Representative declaration |
-| --- | ---: | --- |
-| Node.js | 1 | `RandomReadStream._process` (bound method assigned to `this._process`) |
-| Metasfresh | 476 | Lombok boolean getters such as `SAPGLJournalLine.isFieldsReadOnlyInUI` |
-| Home Assistant | 234 | Lambda-backed class attributes such as `AccuWeatherSensorDescription.attr_fn` |
-| Discourse | 23 | Singleton methods such as `Category.subcategory_ids` |
+| Corpus         | Functions suppressed by fields | Representative declaration                                                    |
+|----------------|-------------------------------:|-------------------------------------------------------------------------------|
+| Node.js        |                              1 | `RandomReadStream._process` (bound method assigned to `this._process`)        |
+| Metasfresh     |                            476 | Lombok boolean getters such as `SAPGLJournalLine.isFieldsReadOnlyInUI`        |
+| Home Assistant |                            234 | Lambda-backed class attributes such as `AccuWeatherSensorDescription.attr_fn` |
+| Discourse      |                             23 | Singleton methods such as `Category.subcategory_ids`                          |
 
 These counts match the default-versus-CFG function-count differences in the
 2026-11-11 profile at commit `bbe5f35d`. The replay counts source declarations;

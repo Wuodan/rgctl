@@ -90,16 +90,16 @@ rgctl -f json vuln analyze --osv "${OSV_PATH}" ${JARS_FLAG} > .rgctl/vuln-analyz
 
 Key JSON fields (`jq` projections):
 
-| Field | Meaning |
-|-------|---------|
-| `.deps_verdict` | `not_affected` \| `affected_candidate` |
-| `.exploitability` | `not_affected` \| `not_exploitable` \| `exploitable` \| `under_investigation` |
-| `.openvex.statements[0].status` | `not_affected` \| `affected` \| `under_investigation` |
+| Field                                  | Meaning                                                                                                |
+|----------------------------------------|--------------------------------------------------------------------------------------------------------|
+| `.deps_verdict`                        | `not_affected` \| `affected_candidate`                                                                 |
+| `.exploitability`                      | `not_affected` \| `not_exploitable` \| `exploitable` \| `under_investigation`                          |
+| `.openvex.statements[0].status`        | `not_affected` \| `affected` \| `under_investigation`                                                  |
 | `.openvex.statements[0].justification` | `component_not_present` \| `vulnerable_code_not_in_execute_path` \| `inline_mitigations_already_exist` |
-| `.openvex.statements[0].products[]` | Canonical PURL (`pkg:maven/group/art@ver`, `pkg:npm/...`, `pkg:cargo/...`, etc.) |
-| `.sink_taint.call_sites // []` | `{caller, target_method, file, line}` from graph + `parked_relations.bin` + optional `dep_stubs.bin` |
-| `.sink_taint.paths[]` | Proven untrusted→sink taint paths (including stitched wrapper chains) |
-| `.sink_taint.caller_chains // []` | Structural upstream caller / `BlastRadiusEngine` chains |
+| `.openvex.statements[0].products[]`    | Canonical PURL (`pkg:maven/group/art@ver`, `pkg:npm/...`, `pkg:cargo/...`, etc.)                       |
+| `.sink_taint.call_sites // []`         | `{caller, target_method, file, line}` from graph + `parked_relations.bin` + optional `dep_stubs.bin`   |
+| `.sink_taint.paths[]`                  | Proven untrusted→sink taint paths (including stitched wrapper chains)                                  |
+| `.sink_taint.caller_chains // []`      | Structural upstream caller / `BlastRadiusEngine` chains                                                |
 
 **Epistemic Verdict Ladder:**
 - `SymbolCoverage::Unspecified` + package imported → `under_investigation` (never false-negative `not_exploitable`; escalates to `exploitable` under `--strict-reachability`).

@@ -1,16 +1,21 @@
 package com.example.ecommerce
 
 interface V2AuditPolicy {
+
     int auditWeight()
+
 }
 
 class V2BaseLedger {
+
     int auditWeight() {
         return 1
     }
+
 }
 
 class V2OrderLedger extends V2BaseLedger implements V2AuditPolicy {
+
     int balance
 
     V2OrderLedger(int initial) {
@@ -37,27 +42,33 @@ class V2OrderLedger extends V2BaseLedger implements V2AuditPolicy {
     int auditWeight() {
         return readBalance()
     }
+
 }
 
 class V2CloneCarrierA {
+
     static int v2CloneExact(int x) {
         int step = x + 17
         int scaled = step * 3
         int adjusted = scaled - 5
         return adjusted + 1
     }
+
 }
 
 class V2CloneCarrierB {
+
     static int v2CloneExact(int x) {
         int step = x + 17
         int scaled = step * 3
         int adjusted = scaled - 5
         return adjusted + 1
     }
+
 }
 
 class CfgFeatures {
+
     static int cfgForIn(List<Integer> items) {
         int total = 0
         for (int item in items) {
@@ -80,16 +91,18 @@ class CfgFeatures {
     static int cfgTryCatch(int input) {
         try {
             if (input < 0) {
-                throw new IllegalArgumentException("neg")
+                throw new IllegalArgumentException('neg')
             }
             return input + 1
         } catch (Exception ex) {
             return -1
         }
     }
+
 }
 
 class CorrectnessHarness {
+
     static int correctnessLeaf() {
         return 42
     }
@@ -139,7 +152,7 @@ class CorrectnessHarness {
     }
 
     static void taintUnsafeExec(def request) {
-        String cmd = request.getParameter("cmd")
+        String cmd = request.getParameter('cmd')
         Runtime.getRuntime().exec(cmd)
     }
 
@@ -166,4 +179,5 @@ class CorrectnessHarness {
     static int cliqueBetaA() {
         return cliqueBetaB() + 1
     }
+
 }

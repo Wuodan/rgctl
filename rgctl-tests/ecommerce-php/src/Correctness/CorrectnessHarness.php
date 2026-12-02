@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Correctness;
 
 interface V2AuditPolicy

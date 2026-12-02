@@ -42,9 +42,7 @@
         "file_suffix": "CorrectnessHarness.java",
         "language": "java"
       },
-      "exact_callees": [
-        "correctnessMid"
-      ],
+      "exact_callees": ["correctnessMid"],
       "exact_callers": [],
       "blast": {
         "exact_direct_callers": [],
@@ -52,52 +50,27 @@
         "min_score": 0.0
       },
       "ast": {
-        "must_call": [
-          "correctnessMid"
-        ],
-        "statements_contain": [
-          "int value = correctnessMid();",
-          "flag"
-        ],
-        "statement_kinds_any": [
-          "Declaration",
-          "Branch",
-          "Return"
-        ]
+        "must_call": ["correctnessMid"],
+        "statements_contain": ["int value = correctnessMid();", "flag"],
+        "statement_kinds_any": ["Declaration", "Branch", "Return"]
       },
       "cfg": {
         "exact_block_count": 6,
         "exact_edge_count": 5,
-        "exact_edge_kinds": [
-          "iffalse",
-          "iftrue",
-          "next",
-          "return",
-          "return"
-        ],
-        "statements_contain": [
-          "correctnessMid()"
-        ]
+        "exact_edge_kinds": ["iffalse", "iftrue", "next", "return", "return"],
+        "statements_contain": ["correctnessMid()"]
       },
       "pdg": {
         "exact_data_deps": 2,
         "exact_control_deps": 2,
         "exact_node_count": 4,
-        "exact_node_kinds": [
-          "Branch",
-          "Declaration",
-          "Return",
-          "Return"
-        ],
+        "exact_node_kinds": ["Branch", "Declaration", "Return", "Return"],
         "data_edges": [
           {
             "variable": "value"
           }
         ],
-        "node_labels_contain": [
-          "correctnessMid()",
-          "value * 2"
-        ]
+        "node_labels_contain": ["correctnessMid()", "value * 2"]
       },
       "dom": {
         "exact_block_count": 6,
@@ -127,52 +100,30 @@
         "file_suffix": "CorrectnessHarness.java",
         "language": "java"
       },
-      "exact_callees": [
-        "correctnessLeaf"
-      ],
-      "exact_callers": [
-        "correctnessRoot"
-      ],
+      "exact_callees": ["correctnessLeaf"],
+      "exact_callers": ["correctnessRoot"],
       "blast": {
-        "exact_direct_callers": [
-          "correctnessRoot"
-        ],
-        "exact_impact_zone": [
-          "correctnessRoot"
-        ],
+        "exact_direct_callers": ["correctnessRoot"],
+        "exact_impact_zone": ["correctnessRoot"],
         "min_score": 0.1
       },
       "ast": {
-        "must_call": [
-          "correctnessLeaf"
-        ],
-        "statements_contain": [
-          "return correctnessLeaf() + 1;"
-        ],
-        "exact_statement_kinds": [
-          "Return"
-        ]
+        "must_call": ["correctnessLeaf"],
+        "statements_contain": ["return correctnessLeaf() + 1;"],
+        "exact_statement_kinds": ["Return"]
       },
       "cfg": {
         "exact_block_count": 2,
         "exact_edge_count": 1,
-        "exact_edge_kinds": [
-          "return"
-        ],
-        "statements_contain": [
-          "correctnessLeaf()"
-        ]
+        "exact_edge_kinds": ["return"],
+        "statements_contain": ["correctnessLeaf()"]
       },
       "pdg": {
         "exact_data_deps": 0,
         "exact_control_deps": 0,
         "exact_node_count": 1,
-        "exact_node_kinds": [
-          "Return"
-        ],
-        "node_labels_contain": [
-          "correctnessLeaf()"
-        ]
+        "exact_node_kinds": ["Return"],
+        "node_labels_contain": ["correctnessLeaf()"]
       },
       "dom": {
         "exact_block_count": 2,
@@ -203,41 +154,26 @@
         "language": "java"
       },
       "exact_callees": [],
-      "exact_callers": [
-        "correctnessMid"
-      ],
+      "exact_callers": ["correctnessMid"],
       "blast": {
-        "exact_direct_callers": [
-          "correctnessMid"
-        ],
-        "exact_impact_zone": [
-          "correctnessMid",
-          "correctnessRoot"
-        ],
+        "exact_direct_callers": ["correctnessMid"],
+        "exact_impact_zone": ["correctnessMid", "correctnessRoot"],
         "min_score": 0.1
       },
       "ast": {
-        "statements_contain": [
-          "return 42;"
-        ],
-        "exact_statement_kinds": [
-          "Return"
-        ]
+        "statements_contain": ["return 42;"],
+        "exact_statement_kinds": ["Return"]
       },
       "cfg": {
         "exact_block_count": 2,
         "exact_edge_count": 1,
-        "exact_edge_kinds": [
-          "return"
-        ]
+        "exact_edge_kinds": ["return"]
       },
       "pdg": {
         "exact_data_deps": 0,
         "exact_control_deps": 0,
         "exact_node_count": 1,
-        "exact_node_kinds": [
-          "Return"
-        ]
+        "exact_node_kinds": ["Return"]
       },
       "dom": {
         "exact_block_count": 2
@@ -265,10 +201,7 @@
       },
       "severity": "required",
       "blast": {
-        "exact_direct_callers": [
-          "checkout",
-          "clearCart"
-        ],
+        "exact_direct_callers": ["checkout", "clearCart"],
         "min_score": 0.1
       }
     },
@@ -287,15 +220,9 @@
         "language": "java"
       },
       "exact_callees": [],
-      "exact_callers": [
-        "correctnessLeft",
-        "correctnessRight"
-      ],
+      "exact_callers": ["correctnessLeft", "correctnessRight"],
       "blast": {
-        "exact_direct_callers": [
-          "correctnessLeft",
-          "correctnessRight"
-        ],
+        "exact_direct_callers": ["correctnessLeft", "correctnessRight"],
         "exact_impact_zone": [
           "correctnessLeft",
           "correctnessRight",
@@ -318,10 +245,7 @@
         "file_suffix": "CorrectnessHarness.java",
         "language": "java"
       },
-      "exact_callees": [
-        "correctnessLeft",
-        "correctnessRight"
-      ],
+      "exact_callees": ["correctnessLeft", "correctnessRight"],
       "exact_callers": [],
       "blast": {
         "exact_direct_callers": [],
@@ -344,10 +268,7 @@
       },
       "cfg": {
         "min_blocks": 6,
-        "statements_contain": [
-          "a",
-          "b"
-        ]
+        "statements_contain": ["a", "b"]
       }
     },
     "cfgEnhancedFor": {
@@ -366,9 +287,7 @@
       },
       "cfg": {
         "min_blocks": 4,
-        "statements_contain": [
-          "for-each"
-        ]
+        "statements_contain": ["for-each"]
       }
     },
     "cfgSwitchArrow": {
@@ -387,9 +306,7 @@
       },
       "cfg": {
         "min_blocks": 5,
-        "statements_contain": [
-          "1"
-        ]
+        "statements_contain": ["1"]
       }
     },
     "cfgTryWithResources": {
@@ -408,9 +325,7 @@
       },
       "cfg": {
         "min_blocks": 3,
-        "statements_contain": [
-          "close()"
-        ]
+        "statements_contain": ["close()"]
       }
     },
     "v2OverloadInt": {
@@ -427,9 +342,7 @@
         "file_suffix": "CorrectnessHarness.java",
         "language": "java"
       },
-      "exact_callees": [
-        "v2FreeHelper"
-      ]
+      "exact_callees": ["v2FreeHelper"]
     },
     "v2OverloadStr": {
       "match": {
@@ -445,9 +358,7 @@
         "file_suffix": "CorrectnessHarness.java",
         "language": "java"
       },
-      "exact_callees": [
-        "v2StringTarget"
-      ]
+      "exact_callees": ["v2StringTarget"]
     },
     "v2LedgerBalance": {
       "match": {
@@ -456,17 +367,11 @@
       },
       "severity": "required",
       "unique": true,
-      "exact_callees": [
-        "v2FreeHelper"
-      ],
+      "exact_callees": ["v2FreeHelper"],
       "mutations": {
         "type": "V2OrderLedger",
-        "must_contain": [
-          "applyAdjustment"
-        ],
-        "must_exclude": [
-          "correctnessLeaf"
-        ]
+        "must_contain": ["applyAdjustment"],
+        "must_exclude": ["correctnessLeaf"]
       }
     },
     "v2AuditWeightImpl": {
@@ -477,19 +382,11 @@
       },
       "severity": "required",
       "unique": true,
-      "exact_callees": [
-        "balance"
-      ],
+      "exact_callees": ["balance"],
       "mro": {
-        "extends": [
-          "V2BaseLedger"
-        ],
-        "implements": [
-          "V2AuditPolicy"
-        ],
-        "overrides": [
-          "auditWeight"
-        ]
+        "extends": ["V2BaseLedger"],
+        "implements": ["V2AuditPolicy"],
+        "overrides": ["auditWeight"]
       }
     },
     "v2SliceFlowProbe": {
@@ -503,22 +400,14 @@
         "file": "src/main/java/com/example/ecommerce/correctness/CorrectnessHarness.java",
         "line": 67,
         "variable": "finalOut",
-        "must_contain": [
-          "seedInput",
-          "stepVal"
-        ],
-        "must_exclude": [
-          "999"
-        ]
+        "must_contain": ["seedInput", "stepVal"],
+        "must_exclude": ["999"]
       },
       "flows": {
         "file": "src/main/java/com/example/ecommerce/correctness/CorrectnessHarness.java",
         "line": 65,
         "variable": "stepVal",
-        "must_contain": [
-          "aliasVal",
-          "finalOut"
-        ]
+        "must_contain": ["aliasVal", "finalOut"]
       }
     },
     "v2CloneExactA": {
@@ -530,12 +419,8 @@
       "unique": true,
       "clones": {
         "mode": "exact",
-        "group_with": [
-          "v2CloneExact"
-        ],
-        "not_grouped_with": [
-          "correctnessLeaf"
-        ]
+        "group_with": ["v2CloneExact"],
+        "not_grouped_with": ["correctnessLeaf"]
       }
     },
     "v2CloneFragmentB": {
@@ -547,12 +432,8 @@
       "unique": true,
       "clones": {
         "mode": "fragment",
-        "group_with": [
-          "v2CloneExact"
-        ],
-        "not_grouped_with": [
-          "correctnessLeaf"
-        ]
+        "group_with": ["v2CloneExact"],
+        "not_grouped_with": ["correctnessLeaf"]
       }
     },
     "v2SemanticLedger": {
@@ -562,23 +443,17 @@
       },
       "severity": "required",
       "unique": true,
-      "exact_callees": [
-        "archiveChargebackAudit"
-      ],
+      "exact_callees": ["archiveChargebackAudit"],
       "semantic": {
         "query": "reconcile chargeback ledger",
         "top3_contains": "reconcileChargebackLedger",
-        "neighbor_names": [
-          "archiveChargebackAudit"
-        ]
+        "neighbor_names": ["archiveChargebackAudit"]
       },
       "review": {
         "file": "src/main/java/com/example/ecommerce/correctness/CorrectnessHarness.java",
         "find": "return 42;",
         "replace": "return 43;",
-        "must_contain": [
-          "correctnessMid"
-        ]
+        "must_contain": ["correctnessMid"]
       }
     },
     "tier1_lexical_binding_helper": {
@@ -634,15 +509,17 @@
         "file_suffix": "correctness/BindingTargets.java",
         "language": "java"
       },
-      "exact_callees": [
-        "binding_helper"
-      ]
+      "exact_callees": ["binding_helper"]
     }
   },
   "dead_code": {
     "severity": "required",
     "entry_point": "correctnessRoot",
-    "reachable_with_entry_point": ["correctnessRoot", "correctnessMid", "correctnessLeaf"],
+    "reachable_with_entry_point": [
+      "correctnessRoot",
+      "correctnessMid",
+      "correctnessLeaf"
+    ],
     "must_contain": [
       {
         "name": "correctnessRoot",
@@ -656,12 +533,7 @@
         "confidence": "low"
       }
     ],
-    "must_not_contain": [
-      "main",
-      "listAll",
-      "correctnessMid",
-      "correctnessLeaf"
-    ]
+    "must_not_contain": ["main", "listAll", "correctnessMid", "correctnessLeaf"]
   },
   "invariants": {
     "B1_blast_vs_calls": {
@@ -681,46 +553,27 @@
     "B5_inspect_cfg_present": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid",
-        "correctnessLeaf"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid", "correctnessLeaf"]
     },
     "B6_cfg_calls_subset_of_calls_edges": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid"]
     },
     "B7_pdg_lines_subset_cfg": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid",
-        "correctnessLeaf"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid", "correctnessLeaf"]
     },
     "B8_dom_blocks_match_cfg": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid",
-        "correctnessLeaf"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid", "correctnessLeaf"]
     },
     "B9_blast_target_name": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid",
-        "correctnessLeaf"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid", "correctnessLeaf"]
     }
   },
   "analytics": {
@@ -728,9 +581,6 @@
     "root": "correctnessRoot",
     "mid": "correctnessMid",
     "leaf": "correctnessLeaf",
-    "separate": [
-      "cliqueAlphaA",
-      "cliqueBetaA"
-    ]
+    "separate": ["cliqueAlphaA", "cliqueBetaA"]
   }
 }

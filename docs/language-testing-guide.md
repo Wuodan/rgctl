@@ -10,12 +10,12 @@ Practical guide for contributors **adding or extending a programming language** 
 
 Language quality is proven at **four distances** from the plugin:
 
-| Distance | Proves | Typical home |
-|----------|--------|--------------|
-| **Unit** | Grammar walkers emit the right symbols/relations for tiny snippets | `crates/rgctl-lang-{id}/` |
-| **Fixture** | Structured query / CFG / taint on curated sources | `tests/fixtures/{id}/`, `tests/{id}_*.rs` |
-| **Project** | Realistic multi-file graph + dashboard + expected-facts | `rgctl-tests/ecommerce-{id}/` |
-| **Scale / QE** | Determinism, stable keys, invariants, cold discover | Shared QE binaries + Gate B corpus |
+| Distance       | Proves                                                             | Typical home                              |
+|----------------|--------------------------------------------------------------------|-------------------------------------------|
+| **Unit**       | Grammar walkers emit the right symbols/relations for tiny snippets | `crates/rgctl-lang-{id}/`                 |
+| **Fixture**    | Structured query / CFG / taint on curated sources                  | `tests/fixtures/{id}/`, `tests/{id}_*.rs` |
+| **Project**    | Realistic multi-file graph + dashboard + expected-facts            | `rgctl-tests/ecommerce-{id}/`             |
+| **Scale / QE** | Determinism, stable keys, invariants, cold discover                | Shared QE binaries + Gate B corpus        |
 
 Always start with unit + a small fixture. Do not open a Tier 1 PR with only “discover succeeds on one file.”
 
@@ -53,12 +53,12 @@ Cargo.toml                 # [[test]] entries for each new integration binary
 
 **Copy from a neighbor language** (same family helps):
 
-| You’re adding… | Best templates |
-|----------------|----------------|
-| JVM-like (Kotlin, Groovy, Scala) | `java_*`, `ecommerce-java`, `java_langfeatures` |
-| C-family | `c_*` / `cpp_*`, `ecommerce-c` / `ecommerce-cpp` |
-| Dynamic (Ruby, PHP, JS) | `ruby_*` / `php_*` / `javascript_*` |
-| Systems (Rust, Go) | `rust_*` / `go_*` |
+| You’re adding…                   | Best templates                                   |
+|----------------------------------|--------------------------------------------------|
+| JVM-like (Kotlin, Groovy, Scala) | `java_*`, `ecommerce-java`, `java_langfeatures`  |
+| C-family                         | `c_*` / `cpp_*`, `ecommerce-c` / `ecommerce-cpp` |
+| Dynamic (Ruby, PHP, JS)          | `ruby_*` / `php_*` / `javascript_*`              |
+| Systems (Rust, Go)               | `rust_*` / `go_*`                                |
 
 ---
 
@@ -83,34 +83,34 @@ Minimum set depends on tier. Checkboxes are “add these artifacts,” not “pa
 
 Add **all** of the following before calling the language “fully supported.” Ship incrementally if needed, but the PR that claims Tier 1 must close the gaps.
 
-| # | Artifact | What it must prove |
-|---|----------|--------------------|
-| T1 | `cargo test -p rgctl-lang-{id}` | Symbols (functions/types), `Calls` (and inheritance if applicable), honesty limits documented in tests or plugin comments |
-| T2 | AST coverage JSON + unit test | Every named grammar kind classified; bump grammar ⇒ update JSON |
-| T3 | `tests/fixtures/{id}/langfeatures/` (+ optional) | Snippets for features you claim (methods, generics, embeds, …) |
-| T4 | `tests/{id}_langfeatures.rs` + `[[test]]` | After `discover -l {id}`, structured queries (`find`, `callers`, `relations`) find harness symbols and expected `Calls` |
-| T5 | `tests/{id}_cfg_analysis.rs` | `discover --with-cfg`: CFG block/edge counts or kinds for a branching + looping function |
-| T6 | `tests/{id}_taint.rs` + `rules/taint/{id}.yaml` | At least one source→sink path (or pack hit) with `--with-cfg --with-taint` |
-| T7 | `rgctl-tests/ecommerce-{id}/` | Multi-file sample with real calls across files |
-| T8 | `…/correctness/expected-facts.json` | Registered in `tests/graph_correctness.rs` `PROJECTS`; `min_functions` / `min_calls_edges` (prefer exact harness symbols when stable) |
-| T9 | `tests/dashboard_ecommerce_{id}.rs` | Release discover with dashboard harness flags; CFG index available |
-| T10 | Field-write / Layer F golden (if CPG claimed) | `{id}_cfg_captures_field_write_and_query` pattern in `field_write.rs` — see Tier 1 Layer F |
-| T11 | Gate B cold discover (scale) | ~10k-file corpus entry in [AGENTS.md](../AGENTS.md) Gate B table + baseline in `tests/cold_profile_gates.rs` once numbers exist |
+| #   | Artifact                                         | What it must prove                                                                                                                    |
+|-----|--------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|
+| T1  | `cargo test -p rgctl-lang-{id}`                  | Symbols (functions/types), `Calls` (and inheritance if applicable), honesty limits documented in tests or plugin comments             |
+| T2  | AST coverage JSON + unit test                    | Every named grammar kind classified; bump grammar ⇒ update JSON                                                                       |
+| T3  | `tests/fixtures/{id}/langfeatures/` (+ optional) | Snippets for features you claim (methods, generics, embeds, …)                                                                        |
+| T4  | `tests/{id}_langfeatures.rs` + `[[test]]`        | After `discover -l {id}`, structured queries (`find`, `callers`, `relations`) find harness symbols and expected `Calls`               |
+| T5  | `tests/{id}_cfg_analysis.rs`                     | `discover --with-cfg`: CFG block/edge counts or kinds for a branching + looping function                                              |
+| T6  | `tests/{id}_taint.rs` + `rules/taint/{id}.yaml`  | At least one source→sink path (or pack hit) with `--with-cfg --with-taint`                                                            |
+| T7  | `rgctl-tests/ecommerce-{id}/`                    | Multi-file sample with real calls across files                                                                                        |
+| T8  | `…/correctness/expected-facts.json`              | Registered in `tests/graph_correctness.rs` `PROJECTS`; `min_functions` / `min_calls_edges` (prefer exact harness symbols when stable) |
+| T9  | `tests/dashboard_ecommerce_{id}.rs`              | Release discover with dashboard harness flags; CFG index available                                                                    |
+| T10 | Field-write / Layer F golden (if CPG claimed)    | `{id}_cfg_captures_field_write_and_query` pattern in `field_write.rs` — see Tier 1 Layer F                                            |
+| T11 | Gate B cold discover (scale)                     | ~10k-file corpus entry in [AGENTS.md](../AGENTS.md) Gate B table + baseline in `tests/cold_profile_gates.rs` once numbers exist       |
 
 **Shared graph QE (no new binary required, but your fixtures must pass):**
 
-| Suite | Command | Your language is covered when… |
-|-------|---------|--------------------------------|
-| 17-Dimension Graph Correctness + `INV-1..INV-9` | `cargo test --test graph_correctness` | Registered in `tests/graph_correctness.rs` (`rgctl-tests/ecommerce-{id}` or `tests/fixtures/correctness_matrix/{id}`) with `expected-facts.json` v2 (covers all 24 Tier-1 languages; runs in isolated `TempDir` sandboxes) |
-| Fast 6-Law In-Process Metamorphic Gate | `cargo test --test metamorphic_correctness_qe` | Listed in all 24 Tier-1 snippets (verifies Law 1 Mode Monotonicity, Law 2 Sibling Edit Isolation, Law 3 Cold vs Incremental `IncrementalUpdater` Equivalence, Law 4 Lazy vs `--with-cfg` CPG Equivalence across 22 CFG languages, Law 5 `diff_snapshots` Semantic Classification, Law 6 `content_digest` Bitwise Determinism, + multi-repo `merge`) |
-| Lossless Writeback Round-Trip | `cargo test --test writeback_roundtrip_tier1` | Listed in all 24 Tier-1 plugins (verifies Red-Green `NodeRow` spans, trivia preservation, and surgical identifier rename) |
-| Stable-Key Line-Shift | `cargo test --test stable_key_invariance_qe` | Listed in all 24 Tier-1 languages in `LANGS` (prepend 15 comments/blanks → `diff_snapshots` adds/removes **0** nodes/edges; **do not** put line numbers in `qualified_name`) |
-| 20-Language Taint & Sanitizer Matrix | `cargo test --test taint_analysis` | Covered in `taint_tier1_all_20_languages_intra_inter_and_sanitizer` (intra-procedural taint, dominating sanitizer suppression, and inter-procedural `InterproceduralSlicer` flow) |
-| 16-Language OOP/Trait MRO & Dispatch | `cargo test --test cross_language_mro_and_di` | Covered in `all_16_oop_trait_languages_mro_overrides_inherited_dispatch_and_unqualified_calls` (`Extends`/`Implements`/`Overrides`, inherited call dispatch, and unqualified intra-class calls) |
-| Mainframe Triad (`cobol`, `pli`, `jcl`) | `cargo test --test mainframe_plugins_correctness` | Paragraphs/procedures/job steps, COBOL `PROCEDURE DIVISION` `<entry>` callable linking, JCL `PEND` scoping, `DD DSN=` dataset `References`, + `INV-1..INV-9` |
-| Tier-2 `tags.scm` (42) + Config Formats (5) | `cargo test --test tier2_query_plugins_correctness` | All 39 `default_registry()` + 3 standalone `QueryLanguagePlugin` crates, `.m` ObjC/MATLAB disambiguation, all 5 `ConfigFormatPlugin`s (`UsesConfig`), concrete byte spans, + `INV-1..INV-9` |
-| Extraction determinism | `cargo test --test graph_determinism_qe` | Multi-file fixture; counts and `content_digest` stable across file order / thread count |
-| Cross-feature QE | `cargo test --test cross_feature_qe` | Collision / CALLS↔blast↔CFG agreement on shared fixtures |
+| Suite                                           | Command                                             | Your language is covered when…                                                                                                                                                                                                                                                                                                                      |
+|-------------------------------------------------|-----------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 17-Dimension Graph Correctness + `INV-1..INV-9` | `cargo test --test graph_correctness`               | Registered in `tests/graph_correctness.rs` (`rgctl-tests/ecommerce-{id}` or `tests/fixtures/correctness_matrix/{id}`) with `expected-facts.json` v2 (covers all 24 Tier-1 languages; runs in isolated `TempDir` sandboxes)                                                                                                                          |
+| Fast 6-Law In-Process Metamorphic Gate          | `cargo test --test metamorphic_correctness_qe`      | Listed in all 24 Tier-1 snippets (verifies Law 1 Mode Monotonicity, Law 2 Sibling Edit Isolation, Law 3 Cold vs Incremental `IncrementalUpdater` Equivalence, Law 4 Lazy vs `--with-cfg` CPG Equivalence across 22 CFG languages, Law 5 `diff_snapshots` Semantic Classification, Law 6 `content_digest` Bitwise Determinism, + multi-repo `merge`) |
+| Lossless Writeback Round-Trip                   | `cargo test --test writeback_roundtrip_tier1`       | Listed in all 24 Tier-1 plugins (verifies Red-Green `NodeRow` spans, trivia preservation, and surgical identifier rename)                                                                                                                                                                                                                           |
+| Stable-Key Line-Shift                           | `cargo test --test stable_key_invariance_qe`        | Listed in all 24 Tier-1 languages in `LANGS` (prepend 15 comments/blanks → `diff_snapshots` adds/removes **0** nodes/edges; **do not** put line numbers in `qualified_name`)                                                                                                                                                                        |
+| 20-Language Taint & Sanitizer Matrix            | `cargo test --test taint_analysis`                  | Covered in `taint_tier1_all_20_languages_intra_inter_and_sanitizer` (intra-procedural taint, dominating sanitizer suppression, and inter-procedural `InterproceduralSlicer` flow)                                                                                                                                                                   |
+| 16-Language OOP/Trait MRO & Dispatch            | `cargo test --test cross_language_mro_and_di`       | Covered in `all_16_oop_trait_languages_mro_overrides_inherited_dispatch_and_unqualified_calls` (`Extends`/`Implements`/`Overrides`, inherited call dispatch, and unqualified intra-class calls)                                                                                                                                                     |
+| Mainframe Triad (`cobol`, `pli`, `jcl`)         | `cargo test --test mainframe_plugins_correctness`   | Paragraphs/procedures/job steps, COBOL `PROCEDURE DIVISION` `<entry>` callable linking, JCL `PEND` scoping, `DD DSN=` dataset `References`, + `INV-1..INV-9`                                                                                                                                                                                        |
+| Tier-2 `tags.scm` (42) + Config Formats (5)     | `cargo test --test tier2_query_plugins_correctness` | All 39 `default_registry()` + 3 standalone `QueryLanguagePlugin` crates, `.m` ObjC/MATLAB disambiguation, all 5 `ConfigFormatPlugin`s (`UsesConfig`), concrete byte spans, + `INV-1..INV-9`                                                                                                                                                         |
+| Extraction determinism                          | `cargo test --test graph_determinism_qe`            | Multi-file fixture; counts and `content_digest` stable across file order / thread count                                                                                                                                                                                                                                                             |
+| Cross-feature QE                                | `cargo test --test cross_feature_qe`                | Collision / CALLS↔blast↔CFG agreement on shared fixtures                                                                                                                                                                                                                                                                                            |
 
 ---
 
@@ -150,13 +150,13 @@ Typical pattern (see `tests/ruby_langfeatures.rs`, `tests/go_langfeatures.rs`):
 
 Schema: [rgctl-tests/correctness/SCHEMA.md](../rgctl-tests/correctness/SCHEMA.md). Policy: [QE.md](../rgctl-tests/correctness/QE.md) (required failures stay red).
 
-| Field | Guidance |
-|-------|----------|
-| `graph.min_functions` / `min_calls_edges` | Floor so empty extract fails CI |
-| `graph.exact_*` / `forbidden_edges` | Use when the harness is stable |
-| `symbols.*.exact_callees` / `exact_callers` | Prefer over soft mins for correctness harness methods |
-| `symbols.*.identity.canonical_fqn` | Must match what blast/inspect emit **today** |
-| `invariants.B*` | Enable B1/B2/B5… only when CFG/blast are wired for the language |
+| Field                                       | Guidance                                                        |
+|---------------------------------------------|-----------------------------------------------------------------|
+| `graph.min_functions` / `min_calls_edges`   | Floor so empty extract fails CI                                 |
+| `graph.exact_*` / `forbidden_edges`         | Use when the harness is stable                                  |
+| `symbols.*.exact_callees` / `exact_callers` | Prefer over soft mins for correctness harness methods           |
+| `symbols.*.identity.canonical_fqn`          | Must match what blast/inspect emit **today**                    |
+| `invariants.B*`                             | Enable B1/B2/B5… only when CFG/blast are wired for the language |
 
 After discover, `graph_correctness` (along with the metamorphic, mainframe, and Tier-2 suites) runs **`assert_graph_invariants` (`INV-1`..`INV-9`)**: sorted unique nodes/edges (`INV-1`/`INV-2`), `Calls`/inheritance/`Contains` endpoint legality (`INV-3`), `StableNodeKey` consistency (`INV-4`), CSR/reverse-index bijection (`INV-5`), deterministic `content_digest` (`INV-6`), external-stub isolation (`INV-7`), byte-span & proper container inequality (`INV-8`: `0 <= start_byte <= end_byte <= file_byte_len`, reconstructed identifier span inside declaration span, and `(member.start_byte, member.end_byte) != (container.start_byte, container.end_byte)` while permitting out-of-line Go/Rust/C++/Ruby/C# methods), and sibling source-written `Function` span distinctness (`INV-9`, exempting synthetic/Lombok/macro-generated nodes). Always fail closed: if an invariant fails, fix the extractor or graph builder — never weaken or skip the invariant.
 
@@ -266,12 +266,12 @@ Paste the commands you ran in the PR description.
 
 ## 8. Related docs
 
-| Doc | Role |
-|-----|------|
-| [tier-1-language-support.md](tier-1-language-support.md) | Capability Layers A–F + scaffold steps |
-| [contributor-checklist.md](contributor-checklist.md) | End-to-end PR hub |
-| [languages/README.md](languages/README.md) | AST coverage SSOT / website |
-| [rgctl-tests/correctness/SCHEMA.md](../rgctl-tests/correctness/SCHEMA.md) | `expected-facts.json` fields |
-| [rgctl-tests/correctness/QE.md](../rgctl-tests/correctness/QE.md) | Required-red policy |
-| [AGENTS.md](../AGENTS.md) | Gate A/B cold profiles, ingest rules |
-| [internal/integration-tests.md](internal/integration-tests.md) | Broader Tier A/B/C integration matrix |
+| Doc                                                                       | Role                                   |
+|---------------------------------------------------------------------------|----------------------------------------|
+| [tier-1-language-support.md](tier-1-language-support.md)                  | Capability Layers A–F + scaffold steps |
+| [contributor-checklist.md](contributor-checklist.md)                      | End-to-end PR hub                      |
+| [languages/README.md](languages/README.md)                                | AST coverage SSOT / website            |
+| [rgctl-tests/correctness/SCHEMA.md](../rgctl-tests/correctness/SCHEMA.md) | `expected-facts.json` fields           |
+| [rgctl-tests/correctness/QE.md](../rgctl-tests/correctness/QE.md)         | Required-red policy                    |
+| [AGENTS.md](../AGENTS.md)                                                 | Gate A/B cold profiles, ingest rules   |
+| [internal/integration-tests.md](internal/integration-tests.md)            | Broader Tier A/B/C integration matrix  |

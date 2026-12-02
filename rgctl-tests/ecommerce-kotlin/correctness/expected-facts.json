@@ -30,13 +30,13 @@
         "to": "binding_helper",
         "severity": "required"
       },
-    {
-      "edge": "calls",
-      "from": "binding_after",
-      "to": "binding_helper",
-      "severity": "required"
-    }
-  ]
+      {
+        "edge": "calls",
+        "from": "binding_after",
+        "to": "binding_helper",
+        "severity": "required"
+      }
+    ]
   },
   "symbols": {
     "correctnessLeaf": {
@@ -47,17 +47,10 @@
       "severity": "required",
       "unique": true,
       "exact_callees": [],
-      "exact_callers": [
-        "correctnessMid"
-      ],
+      "exact_callers": ["correctnessMid"],
       "blast": {
-        "exact_direct_callers": [
-          "correctnessMid"
-        ],
-        "must_include_impact": [
-          "correctnessMid",
-          "correctnessRoot"
-        ],
+        "exact_direct_callers": ["correctnessMid"],
+        "must_include_impact": ["correctnessMid", "correctnessRoot"],
         "min_impact_zone": 2
       },
       "cfg": {
@@ -78,23 +71,15 @@
       },
       "severity": "required",
       "unique": true,
-      "exact_callees": [
-        "correctnessLeaf"
-      ],
-      "exact_callers": [
-        "correctnessRoot"
-      ],
+      "exact_callees": ["correctnessLeaf"],
+      "exact_callers": ["correctnessRoot"],
       "blast": {
-        "exact_direct_callers": [
-          "correctnessRoot"
-        ],
+        "exact_direct_callers": ["correctnessRoot"],
         "min_impact_zone": 1
       },
       "cfg": {
         "min_blocks": 2,
-        "statements_contain": [
-          "correctnessLeaf"
-        ]
+        "statements_contain": ["correctnessLeaf"]
       },
       "pdg": {
         "min_nodes": 1
@@ -110,16 +95,12 @@
       },
       "severity": "required",
       "unique": true,
-      "exact_callees": [
-        "correctnessMid"
-      ],
+      "exact_callees": ["correctnessMid"],
       "exact_callers": [],
       "cfg": {
         "min_blocks": 4,
         "min_edges": 4,
-        "statements_contain": [
-          "correctnessMid"
-        ]
+        "statements_contain": ["correctnessMid"]
       },
       "pdg": {
         "min_nodes": 2,
@@ -136,18 +117,10 @@
       },
       "severity": "required",
       "unique": true,
-      "exact_callers": [
-        "correctnessLeft",
-        "correctnessRight"
-      ],
+      "exact_callers": ["correctnessLeft", "correctnessRight"],
       "blast": {
-        "exact_direct_callers": [
-          "correctnessLeft",
-          "correctnessRight"
-        ],
-        "must_include_impact": [
-          "correctnessDiamond"
-        ],
+        "exact_direct_callers": ["correctnessLeft", "correctnessRight"],
+        "must_include_impact": ["correctnessDiamond"],
         "min_impact_zone": 3
       }
     },
@@ -187,9 +160,7 @@
         "file_suffix": "CorrectnessHarness.kt",
         "language": "kotlin"
       },
-      "exact_callees": [
-        "v2FreeHelper"
-      ]
+      "exact_callees": ["v2FreeHelper"]
     },
     "v2OverloadStr": {
       "match": {
@@ -205,9 +176,7 @@
         "file_suffix": "CorrectnessHarness.kt",
         "language": "kotlin"
       },
-      "exact_callees": [
-        "v2StringTarget"
-      ]
+      "exact_callees": ["v2StringTarget"]
     },
     "v2LedgerBalance": {
       "match": {
@@ -216,17 +185,11 @@
       },
       "severity": "required",
       "unique": true,
-      "exact_callees": [
-        "v2FreeHelper"
-      ],
+      "exact_callees": ["v2FreeHelper"],
       "mutations": {
         "type": "V2OrderLedger",
-        "must_contain": [
-          "applyAdjustment"
-        ],
-        "must_exclude": [
-          "correctnessLeaf"
-        ]
+        "must_contain": ["applyAdjustment"],
+        "must_exclude": ["correctnessLeaf"]
       }
     },
     "v2AuditWeightImpl": {
@@ -237,19 +200,11 @@
       },
       "severity": "required",
       "unique": true,
-      "exact_callees": [
-        "readBalance"
-      ],
+      "exact_callees": ["readBalance"],
       "mro": {
-        "extends": [
-          "V2BaseLedger"
-        ],
-        "implements": [
-          "V2AuditPolicy"
-        ],
-        "overrides": [
-          "auditWeight"
-        ]
+        "extends": ["V2BaseLedger"],
+        "implements": ["V2AuditPolicy"],
+        "overrides": ["auditWeight"]
       }
     },
     "v2SliceFlowProbe": {
@@ -263,22 +218,14 @@
         "file": "src/main/kotlin/com/example/ecommerce/CorrectnessHarness.kt",
         "line": 125,
         "variable": "finalOut",
-        "must_contain": [
-          "seedInput",
-          "stepVal"
-        ],
-        "must_exclude": [
-          "999"
-        ]
+        "must_contain": ["seedInput", "stepVal"],
+        "must_exclude": ["999"]
       },
       "flows": {
         "file": "src/main/kotlin/com/example/ecommerce/CorrectnessHarness.kt",
         "line": 123,
         "variable": "stepVal",
-        "must_contain": [
-          "aliasVal",
-          "finalOut"
-        ]
+        "must_contain": ["aliasVal", "finalOut"]
       }
     },
     "v2TaintExec": {
@@ -292,9 +239,7 @@
         "sink": "Runtime.getRuntime().exec",
         "source": "external",
         "min_flows": 1,
-        "must_contain": [
-          "taintUnsafeExec"
-        ]
+        "must_contain": ["taintUnsafeExec"]
       }
     },
     "v2CloneExactA": {
@@ -306,12 +251,8 @@
       "unique": true,
       "clones": {
         "mode": "exact",
-        "group_with": [
-          "v2CloneExact"
-        ],
-        "not_grouped_with": [
-          "correctnessLeaf"
-        ]
+        "group_with": ["v2CloneExact"],
+        "not_grouped_with": ["correctnessLeaf"]
       }
     },
     "v2SemanticLedger": {
@@ -321,23 +262,17 @@
       },
       "severity": "required",
       "unique": true,
-      "exact_callees": [
-        "archiveChargebackAudit"
-      ],
+      "exact_callees": ["archiveChargebackAudit"],
       "semantic": {
         "query": "reconcile chargeback ledger",
         "top3_contains": "reconcileChargebackLedger",
-        "neighbor_names": [
-          "archiveChargebackAudit"
-        ]
+        "neighbor_names": ["archiveChargebackAudit"]
       },
       "review": {
         "file": "src/main/kotlin/com/example/ecommerce/CorrectnessHarness.kt",
         "find": "return 42",
         "replace": "return 43",
-        "must_contain": [
-          "correctnessMid"
-        ]
+        "must_contain": ["correctnessMid"]
       }
     },
     "cfgWhen": {
@@ -404,9 +339,7 @@
         "file_suffix": "correctness/binding_targets.kt",
         "language": "kotlin"
       },
-      "exact_callees": [
-        "binding_helper"
-      ]
+      "exact_callees": ["binding_helper"]
     },
     "tier1_lexical_binding_after": {
       "match": {
@@ -420,15 +353,17 @@
         "file_suffix": "correctness/binding_targets.kt",
         "language": "kotlin"
       },
-      "exact_callees": [
-        "binding_helper"
-      ]
+      "exact_callees": ["binding_helper"]
     }
   },
   "dead_code": {
     "severity": "required",
     "entry_point": "correctnessRoot",
-    "reachable_with_entry_point": ["correctnessRoot", "correctnessMid", "correctnessLeaf"],
+    "reachable_with_entry_point": [
+      "correctnessRoot",
+      "correctnessMid",
+      "correctnessLeaf"
+    ],
     "must_contain": [
       {
         "name": "correctnessRoot",
@@ -447,21 +382,13 @@
         "confidence": "low"
       }
     ],
-    "must_not_contain": [
-      "build",
-      "correctnessMid",
-      "correctnessLeaf"
-    ]
+    "must_not_contain": ["build", "correctnessMid", "correctnessLeaf"]
   },
   "invariants": {
     "B1_blast_vs_calls": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessLeaf",
-        "correctnessMid",
-        "correctnessShared"
-      ]
+      "symbols": ["correctnessLeaf", "correctnessMid", "correctnessShared"]
     },
     "B2_gql_calls_nonzero": {
       "enabled": true,
@@ -470,11 +397,7 @@
     "B5_inspect_cfg": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid",
-        "correctnessLeaf"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid", "correctnessLeaf"]
     },
     "B6_cfg_vs_calls": {
       "enabled": true,
@@ -482,44 +405,28 @@
       "pairs": [
         {
           "symbol": "correctnessRoot",
-          "expected_callees": [
-            "correctnessMid"
-          ]
+          "expected_callees": ["correctnessMid"]
         },
         {
           "symbol": "correctnessMid",
-          "expected_callees": [
-            "correctnessLeaf"
-          ]
+          "expected_callees": ["correctnessLeaf"]
         }
       ]
     },
     "B7_pdg_vs_cfg": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid",
-        "correctnessLeaf"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid", "correctnessLeaf"]
     },
     "B8_dom_vs_cfg": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid",
-        "correctnessLeaf"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid", "correctnessLeaf"]
     },
     "B9_canonical_identity": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid",
-        "correctnessLeaf"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid", "correctnessLeaf"]
     }
   },
   "analytics": {
@@ -527,9 +434,6 @@
     "root": "correctnessRoot",
     "mid": "correctnessMid",
     "leaf": "correctnessLeaf",
-    "separate": [
-      "cliqueAlphaA",
-      "cliqueBetaA"
-    ]
+    "separate": ["cliqueAlphaA", "cliqueBetaA"]
   }
 }

@@ -57,7 +57,7 @@
 
 ## Issues / PRs
 
-| Ref | Title |
-|-----|-------|
+| Ref                                               | Title                                                                                                                                                |
+|---------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [#187](https://github.com/rgctl/rgctl/issues/187) | Sampled Brandes betweenness active-source Horvitz–Thompson pivot sampling, `splitmix64` PRNG mixing, and deterministic `MemoryBackend` node ordering |
-| [#199](https://github.com/rgctl/rgctl/issues/199) | Multidimensional 71-plugin × 17-dimension correctness matrix, 24-language lossless spans, and extraction/CFG/PDG/taint fixes |
+| [#199](https://github.com/rgctl/rgctl/issues/199) | Multidimensional 71-plugin × 17-dimension correctness matrix, 24-language lossless spans, and extraction/CFG/PDG/taint fixes                         |

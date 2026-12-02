@@ -62,12 +62,12 @@ This section serves as the engineering reference for contributors working on Tie
 
 ### 2. Theoretical Foundations Mapped to `rgctl`
 
-| Concept | Origin | How `rgctl` Implements It |
-| :--- | :--- | :--- |
-| **Red-Green Syntax Trees** | Roslyn / `rust-analyzer` (`rowan`) / OpenRewrite LST | **Green data** is position-independent (`name_rel_offset: u16` relative to symbol `start_byte`, and relative `(lead_trivia_len, byte_width)` in `cst.archive.bin`). **Red coordinates** (`name_start_byte = start_byte + name_rel_offset`) are computed on the fly during queries/splicing. |
-| **Merkle Content Addressing** | HyperAST / Git Packfiles | Extract workers already compute a 32-byte BLAKE3 `file_hash` and per-symbol `code_hash`. `content_store.bin` v2 deduplicates identical files across the repository using `file_hash`. |
-| **Succinct Tree Topology** | Munro & Raman Balanced Parentheses (`BP`) | Instead of pointer-heavy `Vec<AstSkeletonNode>` (~40+ bytes/node), `cst.archive.bin` encodes CST topology in `2N` bits (`1` = open, `0` = close) alongside flat `u16` columns (~4.25 bytes/node). |
-| **Piece-Table Span Splicing & Trust Ledger** | `StructFix` / `CT-Repair` / CPG Trust Ledgers | Write-back never invokes a full-file pretty-printer (which destroys comments, formatting, and preprocessor macros). Unmodified byte ranges are copied verbatim from `content_store.bin`; only mutated spans are spliced and re-validated with tree-sitter. |
+| Concept                                      | Origin                                               | How `rgctl` Implements It                                                                                                                                                                                                                                                                   |
+|:---------------------------------------------|:-----------------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Red-Green Syntax Trees**                   | Roslyn / `rust-analyzer` (`rowan`) / OpenRewrite LST | **Green data** is position-independent (`name_rel_offset: u16` relative to symbol `start_byte`, and relative `(lead_trivia_len, byte_width)` in `cst.archive.bin`). **Red coordinates** (`name_start_byte = start_byte + name_rel_offset`) are computed on the fly during queries/splicing. |
+| **Merkle Content Addressing**                | HyperAST / Git Packfiles                             | Extract workers already compute a 32-byte BLAKE3 `file_hash` and per-symbol `code_hash`. `content_store.bin` v2 deduplicates identical files across the repository using `file_hash`.                                                                                                       |
+| **Succinct Tree Topology**                   | Munro & Raman Balanced Parentheses (`BP`)            | Instead of pointer-heavy `Vec<AstSkeletonNode>` (~40+ bytes/node), `cst.archive.bin` encodes CST topology in `2N` bits (`1` = open, `0` = close) alongside flat `u16` columns (~4.25 bytes/node).                                                                                           |
+| **Piece-Table Span Splicing & Trust Ledger** | `StructFix` / `CT-Repair` / CPG Trust Ledgers        | Write-back never invokes a full-file pretty-printer (which destroys comments, formatting, and preprocessor macros). Unmodified byte ranges are copied verbatim from `content_store.bin`; only mutated spans are spliced and re-validated with tree-sitter.                                  |
 
 ---
 
@@ -183,14 +183,14 @@ To keep `rgctl` fast, deterministic, and free of per-language code formatters, t
 7. **No Tier-2 (`tags.scm`) Languages or Unindexed Binary Assets:**
    * *Boundary:* The ~45 Tier-2 query-only languages and non-code binary files (`.jar`, `.class`, images, lockfiles) are excluded from `.rgctl/content_store.bin` and `.rgctl/cst.archive.bin` (`SkippedNonTier1` in the `TrustLedgerReport`).
 
-| Operation | Supported? | Mechanism / Reason |
-| :--- | :---: | :--- |
-| **100% byte-identical round-trip of Tier-1 files (`verify` / `export`)** | **Yes** | Zstd `content_store.bin` + Succinct Green-CST (`cst.archive.bin`) |
-| **Surgical identifier / call-site / import / span replacement (`patch`)** | **Yes** | Red-Green `NodeRow` spans + Piece-Table Splicer + tree-sitter check |
-| **Preserving comments, CRLF/LF, BOMs, and macros on unmodified code** | **Yes** | Zero-copy slice streaming from `content_store.bin` |
-| **Generating a brand-new function/file purely from abstract graph nodes** | **No (By Design)** | Call/PDG graph is lossy without an underlying source/CST template |
-| **Cross-language transpilation (e.g., Java graph → Rust code)** | **No (By Design)** | Green-CST `kind_id`s are bound to the original language's tree-sitter grammar |
-| **Rewriting inside C `#define` token-pasting or Rust proc-macros** | **No (By Design)** | Tree-sitter parses unexpanded source; guarded by `TrustLedgerReport` |
-| **Auto-wrapping lines / running `rustfmt` or `prettier` on spliced spans** | **No (By Design)** | Splicer is byte-exact and formatter-agnostic |
-| **Composing overlapping/nested byte edits in a single pass** | **No (By Design)** | Piece-Table Splicer enforces disjoint spans (`ConflictRejected`) |
-| **Tier-2 languages (~45 `tags.scm` languages) & binary assets** | **No (By Design)** | Scoped strictly to the 16 Tier-1 `bundled_specs()` languages |
+| Operation                                                                  |     Supported?     | Mechanism / Reason                                                            |
+|:---------------------------------------------------------------------------|:------------------:|:------------------------------------------------------------------------------|
+| **100% byte-identical round-trip of Tier-1 files (`verify` / `export`)**   |      **Yes**       | Zstd `content_store.bin` + Succinct Green-CST (`cst.archive.bin`)             |
+| **Surgical identifier / call-site / import / span replacement (`patch`)**  |      **Yes**       | Red-Green `NodeRow` spans + Piece-Table Splicer + tree-sitter check           |
+| **Preserving comments, CRLF/LF, BOMs, and macros on unmodified code**      |      **Yes**       | Zero-copy slice streaming from `content_store.bin`                            |
+| **Generating a brand-new function/file purely from abstract graph nodes**  | **No (By Design)** | Call/PDG graph is lossy without an underlying source/CST template             |
+| **Cross-language transpilation (e.g., Java graph → Rust code)**            | **No (By Design)** | Green-CST `kind_id`s are bound to the original language's tree-sitter grammar |
+| **Rewriting inside C `#define` token-pasting or Rust proc-macros**         | **No (By Design)** | Tree-sitter parses unexpanded source; guarded by `TrustLedgerReport`          |
+| **Auto-wrapping lines / running `rustfmt` or `prettier` on spliced spans** | **No (By Design)** | Splicer is byte-exact and formatter-agnostic                                  |
+| **Composing overlapping/nested byte edits in a single pass**               | **No (By Design)** | Piece-Table Splicer enforces disjoint spans (`ConflictRejected`)              |
+| **Tier-2 languages (~45 `tags.scm` languages) & binary assets**            | **No (By Design)** | Scoped strictly to the 16 Tier-1 `bundled_specs()` languages                  |

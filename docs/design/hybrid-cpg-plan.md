@@ -46,11 +46,11 @@ This document specifies the **Two-Resolution Hybrid Code Property Graph (CPG) ar
 
 ## 2. Theoretical Foundations Mapped to `rgctl`
 
-| Concept | Theoretical Origin | How `rgctl` Applies It in Rust |
-| :--- | :--- | :--- |
-| **Code Property Graph (CPG)** | Yamaguchi, Golde, Arp & Rieck (2014), *Modeling and Discovering Vulnerabilities with Code Property Graphs* (*IEEE S&P*) | Rather than fusing every AST token, CFG edge, and DFG edge of a 70,000-file repository into a single monolithic graph (which causes multi-GB RSS blowups), `rgctl` factors the CPG into **`L_repo`** (`graph.snapshot.bin`) and **`L_proc`** (`cfg_pdg.archive.bin` + `field_write.index.bin`) joined lazily in **`L_query`**. |
-| **LLM-Guided CPG Slicing & Mutation Proofs** | *Codebadger: Bridging Code Property Graphs and Language Models* (ICSE 2026); *CodexGraph* (NAACL 2025) | Exposes high-signal JSON verbs (`rgctl cpg mutations`, `rgctl cpg flows`, `rgctl cpg calls`) so LLM agents prove immutability (e.g., converting a mutable DTO class to an immutable `record`) or trace data flows in 2–3 CLI turns without loading full source files into the context window. |
-| **Soundness-Bounded Local Type Recovery for Field Writes** | Rapid Type Analysis (Bacon & Sweeney, 1996) + local symbol table resolution | During `--with-cfg` extraction, `field_write.rs` resolves the receiver `obj` in `obj.field = rhs` against enclosing class fields (`this.field`), formal `Parameter` type annotations, and local variable declarations (`let order: OrderDTO = ...`), classifying unresolved dynamic receivers into an explicit `Unresolved` bucket (`--include-unresolved`). |
+| Concept                                                    | Theoretical Origin                                                                                                      | How `rgctl` Applies It in Rust                                                                                                                                                                                                                                                                                                                               |
+|:-----------------------------------------------------------|:------------------------------------------------------------------------------------------------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Code Property Graph (CPG)**                              | Yamaguchi, Golde, Arp & Rieck (2014), *Modeling and Discovering Vulnerabilities with Code Property Graphs* (*IEEE S&P*) | Rather than fusing every AST token, CFG edge, and DFG edge of a 70,000-file repository into a single monolithic graph (which causes multi-GB RSS blowups), `rgctl` factors the CPG into **`L_repo`** (`graph.snapshot.bin`) and **`L_proc`** (`cfg_pdg.archive.bin` + `field_write.index.bin`) joined lazily in **`L_query`**.                               |
+| **LLM-Guided CPG Slicing & Mutation Proofs**               | *Codebadger: Bridging Code Property Graphs and Language Models* (ICSE 2026); *CodexGraph* (NAACL 2025)                  | Exposes high-signal JSON verbs (`rgctl cpg mutations`, `rgctl cpg flows`, `rgctl cpg calls`) so LLM agents prove immutability (e.g., converting a mutable DTO class to an immutable `record`) or trace data flows in 2–3 CLI turns without loading full source files into the context window.                                                                |
+| **Soundness-Bounded Local Type Recovery for Field Writes** | Rapid Type Analysis (Bacon & Sweeney, 1996) + local symbol table resolution                                             | During `--with-cfg` extraction, `field_write.rs` resolves the receiver `obj` in `obj.field = rhs` against enclosing class fields (`this.field`), formal `Parameter` type annotations, and local variable declarations (`let order: OrderDTO = ...`), classifying unresolved dynamic receivers into an explicit `Unresolved` bucket (`--include-unresolved`). |
 
 ---
 
@@ -58,12 +58,12 @@ This document specifies the **Two-Resolution Hybrid Code Property Graph (CPG) ar
 
 ### 3.1 `.rgctl/analysis/` Hybrid CPG Artifact Suite
 
-| Artifact Path | Magic / Version | When Written | Contents & Lookup Complexity |
-| :--- | :--- | :--- | :--- |
-| `.rgctl/graph.snapshot.bin` | `RGCL` v2 | Always (`discover`) | `L_repo` macro topology (`NodeRow`, `EdgeRow`, CSR). Unchanged by CPG flags. |
-| `.rgctl/analysis/cfg_pdg.archive.bin` | `RBCP` v3 (`TOC3`) | Eager (`--with-cfg`) or Lazy (`cpg flows` / `cpg slice`) | Contiguous `bincode` `CfgPdgRecord` payloads + 8-byte aligned sorted 32-byte `TocEntry` footer (`O(1)` mmap open, `O(log F)` binary search). |
-| `.rgctl/analysis/field_write.index.bin` | `RBFW` v1 | `discover --with-cfg` | Inverted index mapping `receiver_type -> Vec<FieldWriteFact>` and `function_id -> Vec<FieldWriteFact>` for $O(1)$ type mutation queries. |
-| `.rgctl/analysis/ast_skeleton.archive.bin` | `RBAS` v1 | `discover --with-ast-skeleton` | Coarse per-function syntax skeleton (declaration, block, branch, loop, call, assignment nodes) without leaf punctuation tokens. |
+| Artifact Path                              | Magic / Version    | When Written                                             | Contents & Lookup Complexity                                                                                                                 |
+|:-------------------------------------------|:-------------------|:---------------------------------------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------|
+| `.rgctl/graph.snapshot.bin`                | `RGCL` v2          | Always (`discover`)                                      | `L_repo` macro topology (`NodeRow`, `EdgeRow`, CSR). Unchanged by CPG flags.                                                                 |
+| `.rgctl/analysis/cfg_pdg.archive.bin`      | `RBCP` v3 (`TOC3`) | Eager (`--with-cfg`) or Lazy (`cpg flows` / `cpg slice`) | Contiguous `bincode` `CfgPdgRecord` payloads + 8-byte aligned sorted 32-byte `TocEntry` footer (`O(1)` mmap open, `O(log F)` binary search). |
+| `.rgctl/analysis/field_write.index.bin`    | `RBFW` v1          | `discover --with-cfg`                                    | Inverted index mapping `receiver_type -> Vec<FieldWriteFact>` and `function_id -> Vec<FieldWriteFact>` for $O(1)$ type mutation queries.     |
+| `.rgctl/analysis/ast_skeleton.archive.bin` | `RBAS` v1          | `discover --with-ast-skeleton`                           | Coarse per-function syntax skeleton (declaration, block, branch, loop, call, assignment nodes) without leaf punctuation tokens.              |
 
 ### 3.2 Typed Field-Write Fact (`FieldWriteFact`)
 
@@ -149,13 +149,13 @@ rgctl cpg export --format graphml --output /tmp/order_cpg.graphml --path-contain
 
 ### 4.3 Implementation Map
 
-| Component | Source File | Key Types & Functions |
-| :--- | :--- | :--- |
-| **Virtual CPG Query Engine** | [`crates/rgctl-analysis/src/cpg.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/cpg.rs) | `cpg_status`, `cpg_function`, `cpg_calls`, `cpg_mutations`, `cpg_flows`, `export_cpg` |
-| **Field-Write Index & Type Recovery** | [`crates/rgctl-analysis/src/field_write.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/field_write.rs) | `FieldWriteFact`, `FieldWriteIndex`, `MutationQuery` |
-| **Coarse AST Skeleton Archive** | [`crates/rgctl-analysis/src/ast_skeleton.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/ast_skeleton.rs) | `AstSkeletonArchive`, `AstSkeletonNode` |
-| **v3 CFG/PDG Archive** | [`crates/rgctl-analysis/src/cfg_pdg_archive.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/cfg_pdg_archive.rs) | `CfgPdgArchiveMmap`, `ensure_cfg_pdg_for_source` |
-| **CLI & HTTP Service Dispatch** | [`src/cli/cpg.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/src/cli/cpg.rs) | `CpgAction`, `run`, `cpg_action_to_service` (`POST /api/cpg`) |
+| Component                             | Source File                                                                                                                                 | Key Types & Functions                                                                 |
+|:--------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------|:--------------------------------------------------------------------------------------|
+| **Virtual CPG Query Engine**          | [`crates/rgctl-analysis/src/cpg.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/cpg.rs)                         | `cpg_status`, `cpg_function`, `cpg_calls`, `cpg_mutations`, `cpg_flows`, `export_cpg` |
+| **Field-Write Index & Type Recovery** | [`crates/rgctl-analysis/src/field_write.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/field_write.rs)         | `FieldWriteFact`, `FieldWriteIndex`, `MutationQuery`                                  |
+| **Coarse AST Skeleton Archive**       | [`crates/rgctl-analysis/src/ast_skeleton.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/ast_skeleton.rs)       | `AstSkeletonArchive`, `AstSkeletonNode`                                               |
+| **v3 CFG/PDG Archive**                | [`crates/rgctl-analysis/src/cfg_pdg_archive.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/crates/rgctl-analysis/src/cfg_pdg_archive.rs) | `CfgPdgArchiveMmap`, `ensure_cfg_pdg_for_source`                                      |
+| **CLI & HTTP Service Dispatch**       | [`src/cli/cpg.rs`](file:///Users/sshaaf/git/rust/rgctl/rbuilder/src/cli/cpg.rs)                                                             | `CpgAction`, `run`, `cpg_action_to_service` (`POST /api/cpg`)                         |
 
 ---
 

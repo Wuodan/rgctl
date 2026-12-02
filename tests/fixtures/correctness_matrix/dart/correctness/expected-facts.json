@@ -29,13 +29,13 @@
         "to": "binding_helper",
         "severity": "required"
       },
-    {
-      "edge": "calls",
-      "from": "binding_after",
-      "to": "binding_helper",
-      "severity": "required"
-    }
-  ]
+      {
+        "edge": "calls",
+        "from": "binding_after",
+        "to": "binding_helper",
+        "severity": "required"
+      }
+    ]
   },
   "symbols": {
     "correctnessLeaf": {
@@ -255,9 +255,7 @@
         "file_suffix": "correctness/binding_targets.dart",
         "language": "dart"
       },
-      "exact_callees": [
-        "binding_helper"
-      ]
+      "exact_callees": ["binding_helper"]
     },
     "tier1_lexical_binding_after": {
       "match": {
@@ -271,15 +269,17 @@
         "file_suffix": "correctness/binding_targets.dart",
         "language": "dart"
       },
-      "exact_callees": [
-        "binding_helper"
-      ]
+      "exact_callees": ["binding_helper"]
     }
   },
   "dead_code": {
     "severity": "required",
     "entry_point": "correctnessRoot",
-    "reachable_with_entry_point": ["correctnessRoot", "correctnessMid", "correctnessLeaf"],
+    "reachable_with_entry_point": [
+      "correctnessRoot",
+      "correctnessMid",
+      "correctnessLeaf"
+    ],
     "must_contain": [
       {
         "name": "correctnessRoot",
@@ -293,11 +293,7 @@
         "confidence": "high"
       }
     ],
-    "must_not_contain": [
-      "correctnessMid",
-      "correctnessLeaf",
-      "v2FreeHelper"
-    ]
+    "must_not_contain": ["correctnessMid", "correctnessLeaf", "v2FreeHelper"]
   },
   "invariants": {
     "B1_blast_vs_calls": {

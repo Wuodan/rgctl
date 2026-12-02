@@ -1,18 +1,18 @@
 # Website redirect stub
 
-The full marketing site and guides live in **[rgctl-website](https://github.com/rgctl/rgctl-website)** at **https://rgctl.io/**.
+The full marketing site and guides live in **[rgctl-website](https://github.com/rgctl/rgctl-website)** at **<https://rgctl.io/>**.
 
 This directory is the static GitHub Pages redirect for the legacy project URL:
 
-**https://rgctl.github.io/rgctl/**
+**<https://rgctl.github.io/rgctl/>**
 
-| File | Role |
-|------|------|
-| `index.html` | Redirect `/rgctl/` → `https://rgctl.io/` (path-, query-, and hash-preserving) |
-| `404.html` | Same redirect for deep links GitHub Pages cannot resolve directly |
+| File         | Role                                                                              |
+|--------------|-----------------------------------------------------------------------------------|
+| `index.html` | Redirect `/rgctl/` → `https://rgctl.io/` (path-, query-, and hash-preserving)     |
+| `404.html`   | Same redirect for deep links GitHub Pages cannot resolve directly                 |
 | `install.sh` | Warns that this legacy URL is deprecated, then runs `https://rgctl.io/install.sh` |
-| `llms.txt` | Points LLM clients at the canonical website, repository, and installer |
-| `.nojekyll` | Disables GitHub Pages Jekyll processing |
+| `llms.txt`   | Points LLM clients at the canonical website, repository, and installer            |
+| `.nojekyll`  | Disables GitHub Pages Jekyll processing                                           |
 
 Deploy: [`.github/workflows/website.yml`](../.github/workflows/website.yml), called by `release.yml` after a non-draft
 GitHub Release, copies this directory into the Pages artifact while excluding this README.

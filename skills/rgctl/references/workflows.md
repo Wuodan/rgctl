@@ -19,13 +19,13 @@ Worked NL scenarios showing the discover → query → reason → act pattern fo
 
 **When:** First use, rebuild after large changes, or incremental update after edits.
 
-| Intent | Command |
-|--------|---------|
-| Index repo | `cd "$REPO" && rgctl discover .` or `rgctl -r "$REPO" discover` |
-| Full pipeline | `discover . --full` |
-| Incremental patch | `rgctl update` or `rgctl update --files path1,path2` (requires existing `.rgctl/`) |
-| Live while editing | `rgctl serve --watch` (debounced FS updates; `update` enqueues if watch is live) |
-| Alias | `discover --files path1,path2` (same as `update --files`, including queue handoff) |
+| Intent             | Command                                                                            |
+|--------------------|------------------------------------------------------------------------------------|
+| Index repo         | `cd "$REPO" && rgctl discover .` or `rgctl -r "$REPO" discover`                    |
+| Full pipeline      | `discover . --full`                                                                |
+| Incremental patch  | `rgctl update` or `rgctl update --files path1,path2` (requires existing `.rgctl/`) |
+| Live while editing | `rgctl serve --watch` (debounced FS updates; `update` enqueues if watch is live)   |
+| Alias              | `discover --files path1,path2` (same as `update --files`, including queue handoff) |
 
 **Fast path:** If `.rgctl/` exists and the user did not ask to rebuild, do **not** re-run full discover. Check `rgctl status` (`index_current`); if false, run `rgctl update` once — do not stop `serve --watch` to refresh.
 
@@ -268,18 +268,18 @@ Writes a **file**; success is typically a text summary. Needs prior `discover --
 
 ### Migration feature-flag cheat sheet
 
-| Flag | Enables |
-|------|---------|
-| `--with-cfg` | CFG/PDG/dominance archive (slice, inspect, cpg PDG) |
-| `--with-taint` | Discover-time taint (implies CFG as needed) |
-| `--with-security` | Secret scanning |
-| `--with-universe` | `.rgctl/dashboard/` universe bundle |
-| `--with-harmonic` | Harmonic centrality (migration ranking; expensive) |
-| `--export-migration-hints` | Write `migration_plan.json` |
-| `--with-ast-skeleton` | AST skeleton for `cpg ast` |
-| `--with-dfg-loops` | Tag loop-carried data deps on PDG |
+| Flag                        | Enables                                                                              |
+|-----------------------------|--------------------------------------------------------------------------------------|
+| `--with-cfg`                | CFG/PDG/dominance archive (slice, inspect, cpg PDG)                                  |
+| `--with-taint`              | Discover-time taint (implies CFG as needed)                                          |
+| `--with-security`           | Secret scanning                                                                      |
+| `--with-universe`           | `.rgctl/dashboard/` universe bundle                                                  |
+| `--with-harmonic`           | Harmonic centrality (migration ranking; expensive)                                   |
+| `--export-migration-hints`  | Write `migration_plan.json`                                                          |
+| `--with-ast-skeleton`       | AST skeleton for `cpg ast`                                                           |
+| `--with-dfg-loops`          | Tag loop-carried data deps on PDG                                                    |
 | `--migration-preset <name>` | Strategy: `hybrid_default`, `foundational_first`, `dense_cluster`, `risk_mitigation` |
-| `--migration-order <name>` | Roadmap sort: `scheduled` (dependency-aware), `priority` (score rank) |
+| `--migration-order <name>`  | Roadmap sort: `scheduled` (dependency-aware), `priority` (score rank)                |
 
 Migration-oriented discover (heavy):
 
@@ -418,12 +418,12 @@ rgctl -f sarif vuln scan --offline --strict-reachability -o .rgctl/findings.sari
 
 ### Mode B: Single-advisory triage (`vuln triage` → `deps check` → `vuln analyze`)
 
-| Step | Command |
-|------|---------|
-| P0 Normalize OSV | `rgctl -f json vuln triage --osv ./advisory.json` (`ranges[]` with `fixed` & `last_affected`, `symbol_coverage`) |
-| P1 Deps match | `rgctl -r "$REPO" -f json deps check --osv ./advisory.json [--include-jars lib] [--sbom bom.cdx.json]` |
+| Step                  | Command                                                                                                                       |
+|-----------------------|-------------------------------------------------------------------------------------------------------------------------------|
+| P0 Normalize OSV      | `rgctl -f json vuln triage --osv ./advisory.json` (`ranges[]` with `fixed` & `last_affected`, `symbol_coverage`)              |
+| P1 Deps match         | `rgctl -r "$REPO" -f json deps check --osv ./advisory.json [--include-jars lib] [--sbom bom.cdx.json]`                        |
 | P2 Reachability + VEX | `rgctl -r "$REPO" -f json vuln analyze --osv ./advisory.json [--include-jars lib] [--with-dep-stubs] [--strict-reachability]` |
-| P3 Optional deepen | `slice FILE --line N --variable V --with-alias` or `blast-radius` on a hit caller |
+| P3 Optional deepen    | `slice FILE --line N --variable V --with-alias` or `blast-radius` on a hit caller                                             |
 
 **4-State Epistemic Verdict Matrix:**
 - `not_affected` (`component_not_present`) — package absent or version outside all `VersionInterval`s.
@@ -449,7 +449,7 @@ rgctl -r "$REPO" serve --open
 #   rgctl -f json find|callers|relations|inventory|status …
 ```
 
-See https://rgctl.io/docs/guides/http-server-and-dashboard/ (product docs; not bundled in this skill pack). For IDE agents spawn `rgctl -f json` subprocesses; optional `rgctl serve` for a local dashboard on one repo.
+See <https://rgctl.io/docs/guides/http-server-and-dashboard/> (product docs; not bundled in this skill pack). For IDE agents spawn `rgctl -f json` subprocesses; optional `rgctl serve` for a local dashboard on one repo.
 
 
 ---

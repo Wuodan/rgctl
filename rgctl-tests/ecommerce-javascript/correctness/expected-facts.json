@@ -49,13 +49,13 @@
         "to": "binding_helper",
         "severity": "required"
       },
-    {
-      "edge": "calls",
-      "from": "binding_after",
-      "to": "binding_helper",
-      "severity": "required"
-    }
-  ],
+      {
+        "edge": "calls",
+        "from": "binding_after",
+        "to": "binding_helper",
+        "severity": "required"
+      }
+    ],
     "forbidden_edges": [
       {
         "from": "src.module_qualification.first.app.moduleExercise",
@@ -107,61 +107,34 @@
         "file_suffix": "correctness.js",
         "qualified_name": "src.correctness.correctnessRoot"
       },
-      "exact_callees": [
-        "correctnessMid"
-      ],
+      "exact_callees": ["correctnessMid"],
       "exact_callers": [],
       "blast": {
         "exact_direct_callers": [],
         "exact_impact_zone": []
       },
       "ast": {
-        "must_call": [
-          "correctnessMid"
-        ],
-        "statements_contain": [
-          "const value = correctnessMid();",
-          "flag"
-        ],
-        "statement_kinds_any": [
-          "Expression",
-          "Branch",
-          "Return"
-        ]
+        "must_call": ["correctnessMid"],
+        "statements_contain": ["const value = correctnessMid();", "flag"],
+        "statement_kinds_any": ["Expression", "Branch", "Return"]
       },
       "cfg": {
         "exact_block_count": 6,
         "exact_edge_count": 5,
-        "exact_edge_kinds": [
-          "iffalse",
-          "iftrue",
-          "next",
-          "return",
-          "return"
-        ],
-        "statements_contain": [
-          "correctnessMid()"
-        ]
+        "exact_edge_kinds": ["iffalse", "iftrue", "next", "return", "return"],
+        "statements_contain": ["correctnessMid()"]
       },
       "pdg": {
         "exact_data_deps": 2,
         "exact_control_deps": 2,
         "exact_node_count": 4,
-        "exact_node_kinds": [
-          "Branch",
-          "Expression",
-          "Return",
-          "Return"
-        ],
+        "exact_node_kinds": ["Branch", "Expression", "Return", "Return"],
         "data_edges": [
           {
             "variable": "value"
           }
         ],
-        "node_labels_contain": [
-          "correctnessMid()",
-          "value * 2"
-        ]
+        "node_labels_contain": ["correctnessMid()", "value * 2"]
       },
       "dom": {
         "exact_block_count": 6,
@@ -189,46 +162,28 @@
         "file_suffix": "correctness.js",
         "qualified_name": "src.correctness.correctnessMid"
       },
-      "exact_callees": [
-        "correctnessLeaf"
-      ],
-      "exact_callers": [
-        "correctnessRoot"
-      ],
+      "exact_callees": ["correctnessLeaf"],
+      "exact_callers": ["correctnessRoot"],
       "blast": {
-        "exact_direct_callers": [
-          "correctnessRoot"
-        ],
-        "exact_impact_zone": [
-          "correctnessRoot"
-        ],
+        "exact_direct_callers": ["correctnessRoot"],
+        "exact_impact_zone": ["correctnessRoot"],
         "min_score": 0.1
       },
       "ast": {
-        "must_call": [
-          "correctnessLeaf"
-        ],
-        "statements_contain": [
-          "return correctnessLeaf() + 1;"
-        ],
-        "exact_statement_kinds": [
-          "Return"
-        ]
+        "must_call": ["correctnessLeaf"],
+        "statements_contain": ["return correctnessLeaf() + 1;"],
+        "exact_statement_kinds": ["Return"]
       },
       "cfg": {
         "exact_block_count": 2,
         "exact_edge_count": 1,
-        "exact_edge_kinds": [
-          "return"
-        ]
+        "exact_edge_kinds": ["return"]
       },
       "pdg": {
         "exact_data_deps": 0,
         "exact_control_deps": 0,
         "exact_node_count": 1,
-        "exact_node_kinds": [
-          "Return"
-        ]
+        "exact_node_kinds": ["Return"]
       },
       "dom": {
         "exact_block_count": 2,
@@ -257,41 +212,26 @@
         "qualified_name": "src.correctness.correctnessLeaf"
       },
       "exact_callees": [],
-      "exact_callers": [
-        "correctnessMid"
-      ],
+      "exact_callers": ["correctnessMid"],
       "blast": {
-        "exact_direct_callers": [
-          "correctnessMid"
-        ],
-        "exact_impact_zone": [
-          "correctnessMid",
-          "correctnessRoot"
-        ],
+        "exact_direct_callers": ["correctnessMid"],
+        "exact_impact_zone": ["correctnessMid", "correctnessRoot"],
         "min_score": 0.1
       },
       "ast": {
-        "statements_contain": [
-          "return 42;"
-        ],
-        "exact_statement_kinds": [
-          "Return"
-        ]
+        "statements_contain": ["return 42;"],
+        "exact_statement_kinds": ["Return"]
       },
       "cfg": {
         "exact_block_count": 2,
         "exact_edge_count": 1,
-        "exact_edge_kinds": [
-          "return"
-        ]
+        "exact_edge_kinds": ["return"]
       },
       "pdg": {
         "exact_data_deps": 0,
         "exact_control_deps": 0,
         "exact_node_count": 1,
-        "exact_node_kinds": [
-          "Return"
-        ]
+        "exact_node_kinds": ["Return"]
       },
       "dom": {
         "exact_block_count": 2
@@ -321,10 +261,7 @@
       },
       "cfg": {
         "min_blocks": 6,
-        "statements_contain": [
-          "a",
-          "b"
-        ]
+        "statements_contain": ["a", "b"]
       }
     },
     "cfgForLoop": {
@@ -397,9 +334,7 @@
         "exact_name": "uniqueOne",
         "file_suffix": "caseB_one.js"
       },
-      "exact_callees": [
-        "dup"
-      ],
+      "exact_callees": ["dup"],
       "cfg": {
         "min_blocks": 2
       }
@@ -453,17 +388,11 @@
       },
       "severity": "required",
       "unique": true,
-      "exact_callees": [
-        "v2FreeHelper"
-      ],
+      "exact_callees": ["v2FreeHelper"],
       "mutations": {
         "type": "V2OrderLedger",
-        "must_contain": [
-          "applyAdjustment"
-        ],
-        "must_exclude": [
-          "correctnessLeaf"
-        ]
+        "must_contain": ["applyAdjustment"],
+        "must_exclude": ["correctnessLeaf"]
       }
     },
     "v2AuditWeightImpl": {
@@ -474,16 +403,10 @@
       },
       "severity": "required",
       "unique": true,
-      "exact_callees": [
-        "readBalance"
-      ],
+      "exact_callees": ["readBalance"],
       "mro": {
-        "extends": [
-          "V2BaseLedger"
-        ],
-        "overrides": [
-          "auditWeight"
-        ]
+        "extends": ["V2BaseLedger"],
+        "overrides": ["auditWeight"]
       }
     },
     "v2SliceFlowProbe": {
@@ -496,22 +419,14 @@
         "file": "src/correctness.js",
         "line": 55,
         "variable": "finalOut",
-        "must_contain": [
-          "seedInput",
-          "stepVal"
-        ],
-        "must_exclude": [
-          "999"
-        ]
+        "must_contain": ["seedInput", "stepVal"],
+        "must_exclude": ["999"]
       },
       "flows": {
         "file": "src/correctness.js",
         "line": 53,
         "variable": "stepVal",
-        "must_contain": [
-          "aliasVal",
-          "finalOut"
-        ]
+        "must_contain": ["aliasVal", "finalOut"]
       }
     },
     "v2CloneExactA": {
@@ -523,12 +438,8 @@
       "unique": true,
       "clones": {
         "mode": "exact",
-        "group_with": [
-          "v2CloneExact"
-        ],
-        "not_grouped_with": [
-          "correctnessLeaf"
-        ]
+        "group_with": ["v2CloneExact"],
+        "not_grouped_with": ["correctnessLeaf"]
       }
     },
     "v2SemanticLedger": {
@@ -537,23 +448,17 @@
       },
       "severity": "required",
       "unique": true,
-      "exact_callees": [
-        "archiveChargebackAudit"
-      ],
+      "exact_callees": ["archiveChargebackAudit"],
       "semantic": {
         "query": "reconcile chargeback ledger",
         "top3_contains": "reconcileChargebackLedger",
-        "neighbor_names": [
-          "archiveChargebackAudit"
-        ]
+        "neighbor_names": ["archiveChargebackAudit"]
       },
       "review": {
         "file": "src/correctness.js",
         "find": "return 42;",
         "replace": "return 43;",
-        "must_contain": [
-          "correctnessMid"
-        ]
+        "must_contain": ["correctnessMid"]
       }
     },
     "qualification_first_moduleHelper": {
@@ -571,9 +476,7 @@
         "qualified_name": "src.module_qualification.first.app.moduleHelper"
       },
       "exact_callees": [],
-      "exact_callers": [
-        "moduleExercise"
-      ]
+      "exact_callers": ["moduleExercise"]
     },
     "qualification_first_moduleExercise": {
       "match": {
@@ -589,9 +492,7 @@
         "language": "javascript",
         "qualified_name": "src.module_qualification.first.app.moduleExercise"
       },
-      "exact_callees": [
-        "moduleHelper"
-      ],
+      "exact_callees": ["moduleHelper"],
       "exact_callers": []
     },
     "qualification_first_moduleOuter": {
@@ -608,9 +509,7 @@
         "language": "javascript",
         "qualified_name": "src.module_qualification.first.app.moduleOuter"
       },
-      "exact_callees": [
-        "moduleInner"
-      ],
+      "exact_callees": ["moduleInner"],
       "exact_callers": []
     },
     "qualification_first_moduleInner": {
@@ -628,9 +527,7 @@
         "qualified_name": "src.module_qualification.first.app.moduleOuter.moduleInner"
       },
       "exact_callees": [],
-      "exact_callers": [
-        "moduleOuter"
-      ]
+      "exact_callers": ["moduleOuter"]
     },
     "qualification_second_moduleHelper": {
       "match": {
@@ -647,9 +544,7 @@
         "qualified_name": "src.module_qualification.second.app.moduleHelper"
       },
       "exact_callees": [],
-      "exact_callers": [
-        "moduleExercise"
-      ]
+      "exact_callers": ["moduleExercise"]
     },
     "qualification_second_moduleExercise": {
       "match": {
@@ -665,9 +560,7 @@
         "language": "javascript",
         "qualified_name": "src.module_qualification.second.app.moduleExercise"
       },
-      "exact_callees": [
-        "moduleHelper"
-      ],
+      "exact_callees": ["moduleHelper"],
       "exact_callers": []
     },
     "qualification_second_moduleOuter": {
@@ -684,9 +577,7 @@
         "language": "javascript",
         "qualified_name": "src.module_qualification.second.app.moduleOuter"
       },
-      "exact_callees": [
-        "moduleInner"
-      ],
+      "exact_callees": ["moduleInner"],
       "exact_callers": []
     },
     "qualification_second_moduleInner": {
@@ -704,9 +595,7 @@
         "qualified_name": "src.module_qualification.second.app.moduleOuter.moduleInner"
       },
       "exact_callees": [],
-      "exact_callers": [
-        "moduleOuter"
-      ]
+      "exact_callers": ["moduleOuter"]
     },
     "qualification_native_create": {
       "match": {
@@ -741,12 +630,8 @@
         "language": "javascript",
         "qualified_name": "src.module_qualification.Foo.create"
       },
-      "exact_callees": [
-        "collisionInner"
-      ],
-      "exact_callers": [
-        "collisionCaller"
-      ]
+      "exact_callees": ["collisionInner"],
+      "exact_callers": ["collisionCaller"]
     },
     "qualification_native_method": {
       "match": {
@@ -763,9 +648,7 @@
         "language": "javascript",
         "qualified_name": "Foo.method"
       },
-      "exact_callees": [
-        "nativeCallback"
-      ],
+      "exact_callees": ["nativeCallback"],
       "exact_callers": []
     },
     "qualification_native_callback": {
@@ -784,9 +667,7 @@
         "qualified_name": "Foo.method.nativeCallback"
       },
       "exact_callees": [],
-      "exact_callers": [
-        "method"
-      ]
+      "exact_callers": ["method"]
     },
     "qualification_deferred_inner": {
       "match": {
@@ -804,9 +685,7 @@
         "qualified_name": "src.module_qualification.Foo.create.collisionInner"
       },
       "exact_callees": [],
-      "exact_callers": [
-        "create"
-      ]
+      "exact_callers": ["create"]
     },
     "qualification_collision_caller": {
       "match": {
@@ -823,9 +702,7 @@
         "language": "javascript",
         "qualified_name": "src.module_qualification.Foo.collisionCaller"
       },
-      "exact_callees": [
-        "create"
-      ],
+      "exact_callees": ["create"],
       "exact_callers": []
     },
     "tier1_lexical_binding_helper": {
@@ -881,9 +758,7 @@
         "file_suffix": "correctness/binding_targets.js",
         "language": "javascript"
       },
-      "exact_callees": [
-        "binding_helper"
-      ]
+      "exact_callees": ["binding_helper"]
     },
     "tier1_lexical_binding_after": {
       "match": {
@@ -897,9 +772,7 @@
         "file_suffix": "correctness/binding_targets.js",
         "language": "javascript"
       },
-      "exact_callees": [
-        "binding_helper"
-      ]
+      "exact_callees": ["binding_helper"]
     }
   },
   "dead_code": {
@@ -918,20 +791,13 @@
         "file": "correctness.js"
       }
     ],
-    "must_not_contain": [
-      "main",
-      "correctnessMid",
-      "correctnessLeaf"
-    ]
+    "must_not_contain": ["main", "correctnessMid", "correctnessLeaf"]
   },
   "invariants": {
     "B1_blast_vs_calls": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessLeaf",
-        "correctnessMid"
-      ]
+      "symbols": ["correctnessLeaf", "correctnessMid"]
     },
     "B2_gql_calls_nonzero": {
       "enabled": true,
@@ -952,37 +818,22 @@
     "B6_cfg_calls_subset_of_calls_edges": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid"]
     },
     "B7_pdg_lines_subset_cfg": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid",
-        "correctnessLeaf"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid", "correctnessLeaf"]
     },
     "B8_dom_blocks_match_cfg": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid",
-        "correctnessLeaf"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid", "correctnessLeaf"]
     },
     "B9_blast_target_name": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid",
-        "correctnessLeaf"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid", "correctnessLeaf"]
     }
   },
   "analytics": {
@@ -990,9 +841,6 @@
     "root": "correctnessRoot",
     "mid": "correctnessMid",
     "leaf": "correctnessLeaf",
-    "separate": [
-      "cliqueAlphaA",
-      "cliqueBetaA"
-    ]
+    "separate": ["cliqueAlphaA", "cliqueBetaA"]
   }
 }

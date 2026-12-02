@@ -69,14 +69,14 @@ callable discriminator alongside the existing path, name, node kind, and
 qualified name. The columnar extension keeps a borrowed identity prefix so mmap
 identity lookup does not decode parameters, properties, or labels.
 
-| Representation | Role |
-| --- | --- |
-| `Symbol` identity metadata | Canonical declaration identity and separate dispatch/argument evidence during extraction and graph construction. |
-| `NodeExtension` identity prefix | Canonical identity for borrowed mmap lookup and stable-key generation. |
-| `callable_identity` node property | Canonical identity for the in-memory node accessor and UUID generation. |
-| `override_identity` node property | Stored when different from canonical identity, including explicit empty values that suppress fallback. |
-| Typed `FieldSourceSpan` | Declaration and identifier positions carried by `Symbol.fields` into the shared materializer. |
-| Fixed 14-byte Green span tail | Declaration length (`u32`), overflow identifier offset/length (`u32`, `u32`), and identifier token length (`u16`), relative to the row's start byte. |
+| Representation                    | Role                                                                                                                                                 |
+|-----------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Symbol` identity metadata        | Canonical declaration identity and separate dispatch/argument evidence during extraction and graph construction.                                     |
+| `NodeExtension` identity prefix   | Canonical identity for borrowed mmap lookup and stable-key generation.                                                                               |
+| `callable_identity` node property | Canonical identity for the in-memory node accessor and UUID generation.                                                                              |
+| `override_identity` node property | Stored when different from canonical identity, including explicit empty values that suppress fallback.                                               |
+| Typed `FieldSourceSpan`           | Declaration and identifier positions carried by `Symbol.fields` into the shared materializer.                                                        |
+| Fixed 14-byte Green span tail     | Declaration length (`u32`), overflow identifier offset/length (`u32`, `u32`), and identifier token length (`u16`), relative to the row's start byte. |
 
 The extraction-only `identity_discriminator` metadata key is not copied into node
 properties. Equal non-empty dispatch identities use the canonical-property
@@ -143,16 +143,16 @@ original relation samples with reasons. It is bounded resolution evidence, not
 proof of compiler-level type checking. Materialization capability is tracked by
 `.rgctl/materialized_fields.digest` and does not imply CFG archive coverage.
 
-| Component | Implementation |
-| --- | --- |
-| Shared declaration, finishing, and call-site helpers | [callable_identity.rs](../../crates/rgctl-plugin-helpers/src/callable_identity.rs) and its Java policy module |
-| Shared field and identifier spans | [spans.rs](../../crates/rgctl-plugin-helpers/src/spans.rs) |
-| Worker preparation and declaration-body hashing | [extractor.rs](../../crates/rgctl-extraction/src/extractor.rs) |
-| Typed insertion, identity storage, call resolution, and inherited overrides | [graph_builder.rs](../../crates/rgctl-extraction/src/graph_builder.rs) |
-| Stable keys and columnar identity/span encoding | [stable_key.rs](../../crates/rgctl-graph/src/stable_key.rs), [columnar_snapshot.rs](../../crates/rgctl-graph/src/columnar_snapshot.rs) |
-| Incremental field preservation and identity-aware relation repair | [updater.rs](../../crates/rgctl-incremental/src/updater.rs) |
-| Discover field/CFG controls and capability reuse | [discover.rs](../../src/cli/discover.rs), [discover_impl.rs](../../src/cli/discover_impl.rs) |
-| MRO and CFG declaration selection/archive handling | [mro.rs](../../crates/rgctl-analysis/src/mro.rs), [cfg_builder.rs](../../crates/rgctl-analysis/src/cfg_builder.rs), [cfg_pdg_archive.rs](../../crates/rgctl-analysis/src/cfg_pdg_archive.rs) |
+| Component                                                                   | Implementation                                                                                                                                                                               |
+|-----------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Shared declaration, finishing, and call-site helpers                        | [callable_identity.rs](../../crates/rgctl-plugin-helpers/src/callable_identity.rs) and its Java policy module                                                                                |
+| Shared field and identifier spans                                           | [spans.rs](../../crates/rgctl-plugin-helpers/src/spans.rs)                                                                                                                                   |
+| Worker preparation and declaration-body hashing                             | [extractor.rs](../../crates/rgctl-extraction/src/extractor.rs)                                                                                                                               |
+| Typed insertion, identity storage, call resolution, and inherited overrides | [graph_builder.rs](../../crates/rgctl-extraction/src/graph_builder.rs)                                                                                                                       |
+| Stable keys and columnar identity/span encoding                             | [stable_key.rs](../../crates/rgctl-graph/src/stable_key.rs), [columnar_snapshot.rs](../../crates/rgctl-graph/src/columnar_snapshot.rs)                                                       |
+| Incremental field preservation and identity-aware relation repair           | [updater.rs](../../crates/rgctl-incremental/src/updater.rs)                                                                                                                                  |
+| Discover field/CFG controls and capability reuse                            | [discover.rs](../../src/cli/discover.rs), [discover_impl.rs](../../src/cli/discover_impl.rs)                                                                                                 |
+| MRO and CFG declaration selection/archive handling                          | [mro.rs](../../crates/rgctl-analysis/src/mro.rs), [cfg_builder.rs](../../crates/rgctl-analysis/src/cfg_builder.rs), [cfg_pdg_archive.rs](../../crates/rgctl-analysis/src/cfg_pdg_archive.rs) |
 
 Callable helpers receive declaration CST nodes, including individual Go interface
 methods. An unrelated member edit therefore cannot contaminate another callable's

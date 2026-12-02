@@ -29,13 +29,13 @@
         "to": "binding_helper",
         "severity": "required"
       },
-    {
-      "edge": "calls",
-      "from": "binding_after",
-      "to": "binding_helper",
-      "severity": "required"
-    }
-  ]
+      {
+        "edge": "calls",
+        "from": "binding_after",
+        "to": "binding_helper",
+        "severity": "required"
+      }
+    ]
   },
   "symbols": {
     "correctnessLeaf": {
@@ -220,9 +220,7 @@
         "file_suffix": "correctness/binding_targets.lua",
         "language": "lua"
       },
-      "exact_callees": [
-        "binding_helper"
-      ]
+      "exact_callees": ["binding_helper"]
     },
     "tier1_lexical_binding_after": {
       "match": {
@@ -236,15 +234,17 @@
         "file_suffix": "correctness/binding_targets.lua",
         "language": "lua"
       },
-      "exact_callees": [
-        "binding_helper"
-      ]
+      "exact_callees": ["binding_helper"]
     }
   },
   "dead_code": {
     "severity": "required",
     "entry_point": "correctness_root",
-    "reachable_with_entry_point": ["correctness_root", "correctness_mid", "correctness_leaf"],
+    "reachable_with_entry_point": [
+      "correctness_root",
+      "correctness_mid",
+      "correctness_leaf"
+    ],
     "must_contain": [
       {
         "name": "correctness_root",

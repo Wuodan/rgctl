@@ -238,15 +238,17 @@
         "file_suffix": "correctness/binding_targets.ex",
         "language": "elixir"
       },
-      "exact_callees": [
-        "binding_helper"
-      ]
+      "exact_callees": ["binding_helper"]
     }
   },
   "dead_code": {
     "severity": "required",
     "entry_point": "correctness_root",
-    "reachable_with_entry_point": ["correctness_root", "correctness_mid", "correctness_leaf"],
+    "reachable_with_entry_point": [
+      "correctness_root",
+      "correctness_mid",
+      "correctness_leaf"
+    ],
     "must_contain": [
       {
         "name": "correctness_root",

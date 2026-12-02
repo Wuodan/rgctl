@@ -92,12 +92,12 @@
         "to": "binding_helper",
         "edge_type": "calls"
       },
-    {
-      "from": "binding_after",
-      "to": "binding_helper",
-      "edge_type": "calls"
-    }
-  ]
+      {
+        "from": "binding_after",
+        "to": "binding_helper",
+        "edge_type": "calls"
+      }
+    ]
   },
   "symbols": {
     "correctnessRoot": {
@@ -113,41 +113,22 @@
         "language": "python",
         "qualified_name": "app.correctness.correctness_root"
       },
-      "exact_callees": [
-        "correctness_mid"
-      ],
+      "exact_callees": ["correctness_mid"],
       "exact_callers": [],
       "blast": {
         "exact_direct_callers": [],
         "exact_impact_zone": []
       },
       "ast": {
-        "must_call": [
-          "correctness_mid"
-        ],
-        "statements_contain": [
-          "value = correctness_mid()",
-          "flag"
-        ],
-        "statement_kinds_any": [
-          "Assignment",
-          "Branch",
-          "Return"
-        ]
+        "must_call": ["correctness_mid"],
+        "statements_contain": ["value = correctness_mid()", "flag"],
+        "statement_kinds_any": ["Assignment", "Branch", "Return"]
       },
       "cfg": {
         "exact_block_count": 6,
         "exact_edge_count": 5,
-        "exact_edge_kinds": [
-          "iffalse",
-          "iftrue",
-          "next",
-          "return",
-          "return"
-        ],
-        "statements_contain": [
-          "correctness_mid()"
-        ]
+        "exact_edge_kinds": ["iffalse", "iftrue", "next", "return", "return"],
+        "statements_contain": ["correctness_mid()"]
       },
       "pdg": {
         "exact_data_deps": 2,
@@ -158,10 +139,7 @@
             "variable": "value"
           }
         ],
-        "node_labels_contain": [
-          "correctness_mid()",
-          "value * 2"
-        ]
+        "node_labels_contain": ["correctness_mid()", "value * 2"]
       },
       "dom": {
         "exact_block_count": 6,
@@ -190,43 +168,27 @@
         "language": "python",
         "qualified_name": "app.correctness.correctness_mid"
       },
-      "exact_callees": [
-        "correctness_leaf"
-      ],
-      "exact_callers": [
-        "correctness_root"
-      ],
+      "exact_callees": ["correctness_leaf"],
+      "exact_callers": ["correctness_root"],
       "blast": {
-        "exact_direct_callers": [
-          "correctness_root"
-        ],
-        "exact_impact_zone": [
-          "correctness_root"
-        ],
+        "exact_direct_callers": ["correctness_root"],
+        "exact_impact_zone": ["correctness_root"],
         "min_score": 0.1
       },
       "ast": {
-        "must_call": [
-          "correctness_leaf"
-        ],
-        "statements_contain": [
-          "return correctness_leaf() + 1"
-        ]
+        "must_call": ["correctness_leaf"],
+        "statements_contain": ["return correctness_leaf() + 1"]
       },
       "cfg": {
         "exact_block_count": 2,
         "exact_edge_count": 1,
-        "exact_edge_kinds": [
-          "return"
-        ]
+        "exact_edge_kinds": ["return"]
       },
       "pdg": {
         "exact_data_deps": 0,
         "exact_control_deps": 0,
         "exact_node_count": 2,
-        "node_labels_contain": [
-          "correctness_leaf()"
-        ]
+        "node_labels_contain": ["correctness_leaf()"]
       },
       "dom": {
         "exact_block_count": 2
@@ -246,30 +208,19 @@
         "qualified_name": "app.correctness.correctness_leaf"
       },
       "exact_callees": [],
-      "exact_callers": [
-        "correctness_mid"
-      ],
+      "exact_callers": ["correctness_mid"],
       "blast": {
-        "exact_direct_callers": [
-          "correctness_mid"
-        ],
-        "exact_impact_zone": [
-          "correctness_mid",
-          "correctness_root"
-        ],
+        "exact_direct_callers": ["correctness_mid"],
+        "exact_impact_zone": ["correctness_mid", "correctness_root"],
         "min_score": 0.1
       },
       "ast": {
-        "statements_contain": [
-          "return 42"
-        ]
+        "statements_contain": ["return 42"]
       },
       "cfg": {
         "exact_block_count": 2,
         "exact_edge_count": 1,
-        "exact_edge_kinds": [
-          "return"
-        ]
+        "exact_edge_kinds": ["return"]
       },
       "pdg": {
         "exact_data_deps": 0,
@@ -294,15 +245,9 @@
         "qualified_name": "app.correctness.correctness_shared"
       },
       "exact_callees": [],
-      "exact_callers": [
-        "correctness_left",
-        "correctness_right"
-      ],
+      "exact_callers": ["correctness_left", "correctness_right"],
       "blast": {
-        "exact_direct_callers": [
-          "correctness_left",
-          "correctness_right"
-        ],
+        "exact_direct_callers": ["correctness_left", "correctness_right"],
         "exact_impact_zone": [
           "correctness_left",
           "correctness_right",
@@ -324,10 +269,7 @@
         "language": "python",
         "qualified_name": "app.correctness.correctness_diamond"
       },
-      "exact_callees": [
-        "correctness_left",
-        "correctness_right"
-      ],
+      "exact_callees": ["correctness_left", "correctness_right"],
       "exact_callers": [],
       "blast": {
         "exact_direct_callers": [],
@@ -347,9 +289,7 @@
       },
       "cfg": {
         "min_blocks": 5,
-        "statements_contain": [
-          "a and b"
-        ]
+        "statements_contain": ["a and b"]
       }
     },
     "cfg_for_loop": {
@@ -391,17 +331,11 @@
       },
       "severity": "required",
       "unique": true,
-      "exact_callees": [
-        "v2_free_helper"
-      ],
+      "exact_callees": ["v2_free_helper"],
       "mutations": {
         "type": "V2OrderLedger",
-        "must_contain": [
-          "apply_adjustment"
-        ],
-        "must_exclude": [
-          "correctness_leaf"
-        ]
+        "must_contain": ["apply_adjustment"],
+        "must_exclude": ["correctness_leaf"]
       }
     },
     "v2AuditWeightImpl": {
@@ -412,16 +346,10 @@
       },
       "severity": "required",
       "unique": true,
-      "exact_callees": [
-        "read_balance"
-      ],
+      "exact_callees": ["read_balance"],
       "mro": {
-        "extends": [
-          "V2AuditPolicy"
-        ],
-        "overrides": [
-          "audit_weight"
-        ]
+        "extends": ["V2AuditPolicy"],
+        "overrides": ["audit_weight"]
       }
     },
     "v2SliceFlowProbe": {
@@ -434,22 +362,14 @@
         "file": "app/correctness.py",
         "line": 67,
         "variable": "final_out",
-        "must_contain": [
-          "seed_input",
-          "step_val"
-        ],
-        "must_exclude": [
-          "999"
-        ]
+        "must_contain": ["seed_input", "step_val"],
+        "must_exclude": ["999"]
       },
       "flows": {
         "file": "app/correctness.py",
         "line": 65,
         "variable": "step_val",
-        "must_contain": [
-          "alias_val",
-          "final_out"
-        ]
+        "must_contain": ["alias_val", "final_out"]
       }
     },
     "v2CloneExactA": {
@@ -461,12 +381,8 @@
       "unique": true,
       "clones": {
         "mode": "exact",
-        "group_with": [
-          "v2_clone_exact"
-        ],
-        "not_grouped_with": [
-          "correctness_leaf"
-        ]
+        "group_with": ["v2_clone_exact"],
+        "not_grouped_with": ["correctness_leaf"]
       }
     },
     "v2SemanticLedger": {
@@ -475,23 +391,17 @@
       },
       "severity": "required",
       "unique": true,
-      "exact_callees": [
-        "archive_chargeback_audit"
-      ],
+      "exact_callees": ["archive_chargeback_audit"],
       "semantic": {
         "query": "reconcile chargeback ledger",
         "top3_contains": "reconcile_chargeback_ledger",
-        "neighbor_names": [
-          "archive_chargeback_audit"
-        ]
+        "neighbor_names": ["archive_chargeback_audit"]
       },
       "review": {
         "file": "app/correctness.py",
         "find": "return 42",
         "replace": "return 43",
-        "must_contain": [
-          "correctness_mid"
-        ]
+        "must_contain": ["correctness_mid"]
       }
     },
     "qualification_first_module_helper": {
@@ -509,9 +419,7 @@
         "qualified_name": "app.module_qualification.first.app.module_helper"
       },
       "exact_callees": [],
-      "exact_callers": [
-        "module_exercise"
-      ]
+      "exact_callers": ["module_exercise"]
     },
     "qualification_first_module_exercise": {
       "match": {
@@ -527,9 +435,7 @@
         "language": "python",
         "qualified_name": "app.module_qualification.first.app.module_exercise"
       },
-      "exact_callees": [
-        "module_helper"
-      ],
+      "exact_callees": ["module_helper"],
       "exact_callers": []
     },
     "qualification_first_module_outer": {
@@ -546,9 +452,7 @@
         "language": "python",
         "qualified_name": "app.module_qualification.first.app.module_outer"
       },
-      "exact_callees": [
-        "module_inner"
-      ],
+      "exact_callees": ["module_inner"],
       "exact_callers": []
     },
     "qualification_first_module_inner": {
@@ -566,9 +470,7 @@
         "qualified_name": "app.module_qualification.first.app.module_outer.module_inner"
       },
       "exact_callees": [],
-      "exact_callers": [
-        "module_outer"
-      ]
+      "exact_callers": ["module_outer"]
     },
     "qualification_second_module_helper": {
       "match": {
@@ -585,9 +487,7 @@
         "qualified_name": "app.module_qualification.second.app.module_helper"
       },
       "exact_callees": [],
-      "exact_callers": [
-        "module_exercise"
-      ]
+      "exact_callers": ["module_exercise"]
     },
     "qualification_second_module_exercise": {
       "match": {
@@ -603,9 +503,7 @@
         "language": "python",
         "qualified_name": "app.module_qualification.second.app.module_exercise"
       },
-      "exact_callees": [
-        "module_helper"
-      ],
+      "exact_callees": ["module_helper"],
       "exact_callers": []
     },
     "qualification_second_module_outer": {
@@ -622,9 +520,7 @@
         "language": "python",
         "qualified_name": "app.module_qualification.second.app.module_outer"
       },
-      "exact_callees": [
-        "module_inner"
-      ],
+      "exact_callees": ["module_inner"],
       "exact_callers": []
     },
     "qualification_second_module_inner": {
@@ -642,9 +538,7 @@
         "qualified_name": "app.module_qualification.second.app.module_outer.module_inner"
       },
       "exact_callees": [],
-      "exact_callers": [
-        "module_outer"
-      ]
+      "exact_callers": ["module_outer"]
     },
     "qualification_package_entry": {
       "match": {
@@ -660,9 +554,7 @@
         "language": "python",
         "qualified_name": "app.module_qualification.pkg.package_entry"
       },
-      "exact_callees": [
-        "package_inner"
-      ],
+      "exact_callees": ["package_inner"],
       "exact_callers": []
     },
     "qualification_package_inner": {
@@ -680,9 +572,7 @@
         "qualified_name": "app.module_qualification.pkg.package_entry.package_inner"
       },
       "exact_callees": [],
-      "exact_callers": [
-        "package_entry"
-      ]
+      "exact_callers": ["package_entry"]
     },
     "qualification_constructor": {
       "match": {
@@ -735,9 +625,7 @@
         "qualified_name": "app.module_qualification.Native.create"
       },
       "exact_callees": [],
-      "exact_callers": [
-        "exercise"
-      ]
+      "exact_callers": ["exercise"]
     },
     "qualification_native_method": {
       "match": {
@@ -754,9 +642,7 @@
         "language": "python",
         "qualified_name": "Native.method"
       },
-      "exact_callees": [
-        "outside"
-      ],
+      "exact_callees": ["outside"],
       "exact_callers": []
     },
     "qualification_exercise": {
@@ -774,9 +660,7 @@
         "language": "python",
         "qualified_name": "app.module_qualification.Native.exercise"
       },
-      "exact_callees": [
-        "create"
-      ],
+      "exact_callees": ["create"],
       "exact_callers": []
     },
     "qualification_outside": {
@@ -795,9 +679,7 @@
         "qualified_name": "app.module_qualification.Native.outside"
       },
       "exact_callees": [],
-      "exact_callers": [
-        "method"
-      ]
+      "exact_callers": ["method"]
     },
     "tier1_lexical_binding_helper": {
       "match": {
@@ -852,9 +734,7 @@
         "file_suffix": "correctness/binding_targets.py",
         "language": "python"
       },
-      "exact_callees": [
-        "binding_helper"
-      ]
+      "exact_callees": ["binding_helper"]
     },
     "tier1_lexical_binding_after": {
       "match": {
@@ -892,21 +772,13 @@
         "confidence": "high"
       }
     ],
-    "must_not_contain": [
-      "health",
-      "correctness_mid",
-      "correctness_leaf"
-    ]
+    "must_not_contain": ["health", "correctness_mid", "correctness_leaf"]
   },
   "invariants": {
     "B1_blast_vs_calls": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessLeaf",
-        "correctnessMid",
-        "correctnessShared"
-      ]
+      "symbols": ["correctnessLeaf", "correctnessMid", "correctnessShared"]
     },
     "B2_gql_calls_nonzero": {
       "enabled": true,
@@ -915,37 +787,22 @@
     "B5_inspect_cfg_present": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid",
-        "correctnessLeaf"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid", "correctnessLeaf"]
     },
     "B6_cfg_calls_subset_of_calls_edges": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid"]
     },
     "B7_pdg_lines_subset_cfg": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid",
-        "correctnessLeaf"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid", "correctnessLeaf"]
     },
     "B8_dom_blocks_match_cfg": {
       "enabled": true,
       "severity": "required",
-      "symbols": [
-        "correctnessRoot",
-        "correctnessMid",
-        "correctnessLeaf"
-      ]
+      "symbols": ["correctnessRoot", "correctnessMid", "correctnessLeaf"]
     },
     "B9_blast_target_name": {
       "enabled": true,
@@ -963,9 +820,6 @@
     "root": "correctness_root",
     "mid": "correctness_mid",
     "leaf": "correctness_leaf",
-    "separate": [
-      "clique_alpha_a",
-      "clique_beta_a"
-    ]
+    "separate": ["clique_alpha_a", "clique_beta_a"]
   }
 }
