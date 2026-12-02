@@ -2,13 +2,17 @@
 
 The full marketing site and guides live in **[rgctl-website](https://github.com/rgctl/rgctl-website)** at **https://rgctl.io/**.
 
-This directory is a **GitHub Pages redirect** for the legacy project site
-`https://sshaaf.dev/rgctl/` (as well as `https://shaaf.dev/rgctl/` and `*.github.io/rgctl/`):
+This directory is the static GitHub Pages redirect for the legacy project URL:
+
+**https://rgctl.github.io/rgctl/**
 
 | File | Role |
 |------|------|
 | `index.html` | Redirect `/rgctl/` → `https://rgctl.io/` (path-, query-, and hash-preserving) |
 | `404.html` | Same redirect for deep links GitHub Pages cannot resolve directly |
-| `install.sh` | Copied from `scripts/install.sh` at build time so `curl …/install.sh` keeps working |
+| `install.sh` | Warns that this legacy URL is deprecated, then runs `https://rgctl.io/install.sh` |
+| `llms.txt` | Points LLM clients at the canonical website, repository, and installer |
+| `.nojekyll` | Disables GitHub Pages Jekyll processing |
 
-Deploy: [`.github/workflows/website.yml`](../.github/workflows/website.yml) uploads this folder as the GitHub Pages artifact.
+Deploy: [`.github/workflows/website.yml`](../.github/workflows/website.yml), called by `release.yml` after a non-draft
+GitHub Release, copies this directory into the Pages artifact while excluding this README.

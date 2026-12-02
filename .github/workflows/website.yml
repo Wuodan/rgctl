@@ -1,18 +1,11 @@
-# Legacy GitHub Pages site (sshaaf.dev/rgctl/, shaaf.dev/rgctl/, *.github.io/rgctl/) → redirect stub to https://rgctl.io/
+# Legacy GitHub Pages redirect: https://rgctl.github.io/rgctl/ → https://rgctl.io/
 #
 # Full site + guides: https://github.com/rgctl/rgctl-website
 
 name: Website
 
 on:
-  push:
-    branches: [main, docs]
-    paths:
-      - "website/**"
-      - "scripts/install.sh"
-      - "scripts/install.ps1"
-      - ".github/workflows/website.yml"
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -32,20 +25,7 @@ jobs:
       - name: Stage redirect site
         run: |
           mkdir -p _pages
-          touch _pages/.nojekyll
-          cp website/index.html website/404.html _pages/
-          cp scripts/install.sh _pages/install.sh
-          cp scripts/install.ps1 _pages/install.ps1
-          # Keep llms.txt pointing at the new host
-          printf '%s\n' \
-            '# rgctl' \
-            '' \
-            '> Code knowledge graph for LLM agents.' \
-            '' \
-            'Website: https://rgctl.io/' \
-            'Repository: https://github.com/rgctl/rgctl' \
-            'Install: `curl -fsSL https://rgctl.io/install.sh | sh`' \
-            > _pages/llms.txt
+          rsync -a --exclude=README.md website/ _pages/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
@@ -54,7 +34,6 @@ jobs:
 
   deploy:
     needs: build
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/docs'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
