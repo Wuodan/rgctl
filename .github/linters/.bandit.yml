@@ -1,0 +1,78 @@
+assert_used:
+  skips:
+    - "*_test.py"
+    - "*test_*.py"
+    - "test_*.py"
+    - "tests/*"
+    - "tests/**/*"
+    - "*/tests/*"
+    - "*/tests/**/*"
+    - "rgctl-tests/*"
+    - "rgctl-tests/**/*"
+
+hardcoded_tmp_directory:
+  tmp_dirs:
+    - /tmp
+    - /var/tmp
+    - /dev/shm
+
+blacklist:
+  skips:
+    - "scripts/*"
+    - "scripts/**/*"
+    - "*/scripts/*"
+    - "*/scripts/**/*"
+    - "rgctl-tests/scripts/*"
+    - "rgctl-tests/scripts/**/*"
+
+subprocess_without_shell_equals_true:
+  no_shell:
+    - os.execl
+    - os.execle
+    - os.execlp
+    - os.execlpe
+    - os.execv
+    - os.execve
+    - os.execvp
+    - os.execvpe
+    - os.spawnl
+    - os.spawnle
+    - os.spawnlp
+    - os.spawnlpe
+    - os.spawnv
+    - os.spawnve
+    - os.spawnvp
+    - os.spawnvpe
+    - os.startfile
+  shell:
+    - os.system
+    - os.popen
+    - os.popen2
+    - os.popen3
+    - os.popen4
+    - popen2.popen2
+    - popen2.popen3
+    - popen2.popen4
+    - popen2.Popen3
+    - popen2.Popen4
+    - commands.getoutput
+    - commands.getstatusoutput
+  subprocess:
+    - subprocess.Popen
+    - subprocess.call
+    - subprocess.check_call
+    - subprocess.check_output
+    - subprocess.run
+  skips:
+    - "scripts/*"
+    - "scripts/**/*"
+    - "*/scripts/*"
+    - "*/scripts/**/*"
+    - "rgctl-tests/scripts/*"
+    - "rgctl-tests/scripts/**/*"
+
+try_except_continue:
+  check_typed_exception: false
+
+try_except_pass:
+  check_typed_exception: false
