@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     jwt_secret: str = "dev-secret-change-me"
     jwt_algorithm: str = "HS256"
     jwt_expire_hours: int = 24
-    bind_host: str = "0.0.0.0"
+    bind_host: str = "127.0.0.1"
     bind_port: int = 8080
 
 
