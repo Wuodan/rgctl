@@ -95,6 +95,8 @@ jobs:
           MEGALINTER_UID: ${{ env.MEGALINTER_UID }}
           MEGALINTER_GID: ${{ env.MEGALINTER_GID }}
           MEGALINTER_USER: ${{ env.MEGALINTER_USER }}
+          # MegaLinter runs as the mapped host user; /usr/local/cargo is root-owned.
+          CARGO_HOME: /tmp/megalinter-cargo
 
       - name: Upload MegaLinter artifacts
         if: success() || failure()
