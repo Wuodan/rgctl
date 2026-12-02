@@ -14,7 +14,7 @@ import argparse
 import json
 import os
 import re
-import subprocess
+import subprocess  # nosec B404 - test harness invokes rgctl
 import sys
 import time
 from dataclasses import dataclass, asdict
@@ -252,7 +252,7 @@ def run_rgctl(cwd: Path, args: list[str], timeout: int = 600) -> tuple[int, str,
     cmd = [str(RGCTL), "-f", "json", *args]
     t0 = time.perf_counter()
     try:
-        p = subprocess.run(
+        p = subprocess.run(  # nosec B603 - argv is constructed by test harness
             cmd,
             cwd=str(cwd),
             capture_output=True,
@@ -349,7 +349,7 @@ def ensure_discover(lang: str, cfg: dict[str, Any], force: bool = False) -> Prob
     args = cfg["discover"]
     print(f"[{lang}] discovering: {' '.join(args)}", flush=True)
     t0 = time.perf_counter()
-    p = subprocess.run(
+    p = subprocess.run(  # nosec B603 - fixed rgctl argv from harness config
         [str(RGCTL), *args],
         cwd=str(path),
         capture_output=True,
