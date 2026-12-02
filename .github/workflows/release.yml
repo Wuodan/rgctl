@@ -426,3 +426,13 @@ jobs:
             "https://api.github.com/repos/sshaaf/rgctl-tests/dispatches" \
             -d "$payload"
           echo "Dispatched rgctl-released for ${RELEASE_TAG}"
+
+  deploy-legacy-pages:
+    name: Deploy legacy Pages redirect
+    needs: [prepare, release]
+    if: needs.prepare.outputs.should_release == 'true' && (github.event_name != 'workflow_dispatch' || !inputs.draft)
+    uses: ./.github/workflows/website.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
