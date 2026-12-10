@@ -17,9 +17,9 @@ The following recreates the same arrangement:
 
 ```bash
 # Entire setup in this path
-TEST_DIR=/tmp/aicage-review43
+TEST_DIR=~/development/github/rgctl/TESTS
 
-mkdir "${TEST_DIR}"
+mkdir -p "${TEST_DIR}"
 cd "${TEST_DIR}"
 
 # Clone repo, fetch the 2 commits
@@ -48,9 +48,15 @@ rgctl -f json review paths \
   --fanout 50 \
   --max-symbols 1000 \
   > ../aicage-review43-full.json
+  
+cd ..
+
+# Show the function entries and their base/head locations
+jq '.symbols[] | select(.name == "get_docker_client") | {stable_key, name, base, head}' \
+  aicage-review43-full.json
 ```
 
-## Observed output
+## Observed output from the original report
 
 The two `get_docker_client` entries were:
 
@@ -59,7 +65,7 @@ The two `get_docker_client` entries were:
 | Base | `c83e5aada8e79af8` | `src/aicage/docker/execution/client.py` | 16–22 | Absent |
 | Head | `e1360336861d3280` | `src/aicage/docker/execution/client.py` | 27–28 | Absent |
 
-The base entry's absolute file path started with `/tmp/aicage-review43/`; the head entry's path pointed into the main
+These keys are from the earlier original report, not the new setup above. The base entry's absolute file path started with `/tmp/aicage-review43/`; the head entry's path pointed into the main
 checkout. The base entry had an empty `path_after`, and the head entry had an empty `path_before`. Both entries had
 `fanout: true` in the full report.
 
