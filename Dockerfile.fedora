@@ -1,0 +1,24 @@
+# Build rgctl on Fedora.
+FROM registry.fedoraproject.org/fedora:41 AS builder
+
+RUN dnf -y install gcc gcc-c++ make curl-minimal ca-certificates \
+    && dnf clean all
+
+# Use rustup for a recent toolchain (workspace declares rust-version 1.99; Fedora packages lag).
+RUN curl https://sh.rustup.rs -sSf | sh -s -- -y --profile minimal --default-toolchain stable
+ENV PATH="/root/.cargo/bin:${PATH}"
+
+WORKDIR /src
+COPY . .
+
+# ONNX/ort is disabled to keep the container build self-contained.
+# The vocab semantic embedder remains available.
+RUN cargo build --release --locked --no-default-features --bin rgctl
+
+FROM registry.fedoraproject.org/fedora-minimal:41
+
+COPY --from=builder /src/target/release/rgctl /usr/local/bin/rgctl
+
+WORKDIR /work
+ENTRYPOINT ["rgctl"]
+CMD ["--help"]

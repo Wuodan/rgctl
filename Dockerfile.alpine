@@ -1,0 +1,20 @@
+# Build rgctl on Alpine (musl).
+# Use a recent Rust toolchain: the workspace declares rust-version 1.99.
+FROM rust:alpine AS builder
+
+RUN apk add --no-cache build-base
+
+WORKDIR /src
+COPY . .
+
+# ONNX/ort is disabled to keep the container build self-contained.
+# The vocab semantic embedder remains available.
+RUN cargo build --release --locked --no-default-features --bin rgctl
+
+FROM alpine:3.20
+
+COPY --from=builder /src/target/release/rgctl /usr/local/bin/rgctl
+
+WORKDIR /work
+ENTRYPOINT ["rgctl"]
+CMD ["--help"]
