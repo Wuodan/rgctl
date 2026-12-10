@@ -48,6 +48,50 @@ The original comparison used `--base-ref HEAD^ --head-ref HEAD`, resolving to th
 A local rgctl source checkout was at `52b662f08d0b7ee96dd6b7f5a8ccb08b7f8b587a`; it was not established whether the
 installed binary was built from that commit.
 
+## Full-pipeline variant (`--full`)
+
+This is the requested follow-up: rebuild *both* artifacts using `discover --full`, then run the
+same `review paths` command. `--full` includes the deeper `--with-cfg` discovery stage, so do not
+add `--with-cfg` separately.
+
+Run this instead of the two `rgctl discover` commands above when testing the full-pipeline variant:
+
+```bash
+# In the head checkout at b467ffc7af135c31b8ae47604c6c10a9b3e46a32
+rm -rf .rgctl
+rgctl discover . --full --with-limits max-mem-mb=4096,threads=1
+
+# In the base worktree at cffdf0c6102c9e8e9524317e0a44e0bd16c6f5ad
+(cd /tmp/aicage-review43 && rm -rf .rgctl && \
+  rgctl discover . --full --with-limits max-mem-mb=4096,threads=1)
+
+# Back in the head checkout
+rgctl -f json review paths \
+  --base-artifact /tmp/aicage-review43 \
+  --base-ref cffdf0c6102c9e8e9524317e0a44e0bd16c6f5ad \
+  --head-ref b467ffc7af135c31b8ae47604c6c10a9b3e46a32 \
+  --upstream-depth 2 \
+  --downstream-depth 1 \
+  --fanout 50 \
+  --max-symbols 1000 \
+  > /tmp/aicage-review43-full.json
+```
+
+Compare `/tmp/aicage-review43-full.json` with the report from the default-discover reproduction.
+In particular, check whether `get_docker_client` still appears as separate base-only and head-only
+symbols, and record its stable key(s).
+
+### Result
+
+The full-pipeline run produced byte-identical output to the default-discover run:
+
+```text
+diff -u /tmp/aicage-review43-expanded.json /tmp/aicage-review43-full.json
+# no output (exit status 0)
+```
+
+Therefore, enabling `--full` (including its `--with-cfg` stage) did not affect this comparison.
+
 ## Observed output
 
 The full report contained 959 changed symbols and 54 files in scope, with 1,295 added, 1,332 removed, 19 retargeted,
