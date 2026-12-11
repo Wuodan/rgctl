@@ -22,9 +22,8 @@ TEMP_DIR="$(mktemp -d)"
 TEST_REPO_PATH="${TEMP_DIR}/test-repo"
 TEST_REPO_OTHER_PATH="${TEMP_DIR}/test-repo.other-path"
 
-# Create target folders for .rgctl folders
+# Create target folders for .rgctl folders of base commit
 mkdir -p \
-  "${TEMP_DIR}/head" \
   "${TEMP_DIR}/base" \
   "${TEMP_DIR}/base.other-path"
 
@@ -32,12 +31,6 @@ mkdir -p \
 git clone "${TEST_REPO}" "${TEST_REPO_PATH}"
 cd "${TEST_REPO_PATH}"
 git fetch origin "${BASE_COMMIT}" "${HEAD_COMMIT}"
-
-# create .rgctl folder for head commit at absolute path "${TEST_REPO_PATH}"
-git checkout --detach "${HEAD_COMMIT}"
-$RGCTL_DISCOVER_CMD
-# move .rgctl folder to "${TEMP_DIR}/head"
-mv .rgctl "${TEMP_DIR}/head"
 
 # create .rgctl folder for base commit at absolute path "${TEST_REPO_PATH}"
 git checkout --detach "${BASE_COMMIT}"
@@ -52,17 +45,21 @@ cd "${TEST_REPO_OTHER_PATH}"
 $RGCTL_DISCOVER_CMD
 # move .rgctl folder to "${TEMP_DIR}/base.other-path"
 mv .rgctl "${TEMP_DIR}/base.other-path"
+# revert move repo path
+cd "${TEMP_DIR}"
+mv "${TEST_REPO_OTHER_PATH}" "${TEST_REPO_PATH}"
+cd "${TEST_REPO_PATH}"
 
-# Cleanup: delete repo, keep .rgctl folders
-rm -rf "${TEST_REPO_OTHER_PATH}"
+# create .rgctl folder for head commit at absolute path "${TEST_REPO_PATH}"
+git checkout --detach "${HEAD_COMMIT}"
+$RGCTL_DISCOVER_CMD
 
 # Create review JSON for head and base at same absolute paths
-cd "${TEMP_DIR}/head"
 ${RGCTL_REVIEW_CMD} --base-artifact "${TEMP_DIR}/base" \
   > "${TEMP_DIR}/review.same-absolute-paths.json"
 
 # Create review JSON for head and base at different absolute paths
-${RGCTL_REVIEW_CMD} --base-artifact "${TEMP_DIR}/base.other-path"
+${RGCTL_REVIEW_CMD} --base-artifact "${TEMP_DIR}/base.other-path" \
   > "${TEMP_DIR}/review.different-absolute-paths.json"
 
 
