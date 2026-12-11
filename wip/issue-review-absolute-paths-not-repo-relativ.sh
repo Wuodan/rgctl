@@ -14,6 +14,7 @@ SAMPLE_SYMBOLS="get_docker_client _prepare_direct_gpg_keys container_project_pat
 RGCTL_DISCOVER_CMD='rgctl discover . --full --with-limits max-mem-mb=4096,threads=1'
 
 RGCTL_REVIEW_CMD='rgctl -f json review paths --upstream-depth 2 --downstream-depth 1 --fanout 50 --max-symbols 1000'
+RGCTL_REVIEW_CMD="${RGCTL_REVIEW_CMD} --full-snapshots"
 RGCTL_REVIEW_CMD="${RGCTL_REVIEW_CMD} --base-ref ${BASE_COMMIT}"
 RGCTL_REVIEW_CMD="${RGCTL_REVIEW_CMD} --head-ref ${HEAD_COMMIT}"
 
@@ -83,7 +84,7 @@ echo
 echo "- for head and base at DIFFERENT absolute paths:"
 echo
 jq '.symbols[] | select(.name == "get_docker_client" or .name == "_prepare_direct_gpg_keys" or .name == "container_project_path") | {stable_key, name, base, head}' \
-  "${TEMP_DIR}/review.different-paths.json" \
+  "${TEMP_DIR}/review.different-absolute-paths.json" \
   > "${TEMP_DIR}/review.sample-symbols.different-absolute-paths.json"
 
 echo
