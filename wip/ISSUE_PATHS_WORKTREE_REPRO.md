@@ -1,10 +1,77 @@
 # `review paths` reports a function separately on each side of a worktree comparison
 
-## Observed behavior
+- rgctl version: v0.4.31
+- OS: Fedora 44 based distro
 
-With rgctl v0.4.31, a review of two commits in [aicage](https://github.com/aicage-dev/aicage) reported
-`get_docker_client` in `src/aicage/docker/execution/client.py` as two symbols: one present only in the base and one
-present only in the head. The function exists in both revisions, although its implementation changed.
+## Overview
+
+`rgctl review paths` compares current `.rgctl` folder with another `.rgctl` folder for the base commit.  
+And the comparison depends on both `.rgctl` folders having the same absolute path for the repository root.
+
+To me this looks like a bug, `rgctl` should behave like Git which stores only relative paths from repo-root.
+
+## Examples
+
+### Example A: Python symbol is wrongly treated as 2 different symbols when absolute paths differ
+
+> base `.rgctl` folder having different absolute paths stored results in symbol being treated as totally different.  
+> But relative path to repo root is the same, it's the same symbol in same file.
+
+- Repo-root when **head** `.rgctl` folder was created: `/FOO/test-repo`
+- Repo-root when **base** `.rgctl` folder was created: `/BAR/test-repo`
+
+Symbol `my_symbol` in `<repo-root>/src/thing/my_module.py` treated as 2 symbols in base and head:
+
+```json
+[
+  {
+    "stable_key": "32263106bd644f03",
+    "name": "my_symbol",
+    "base": null,
+    "head": {
+      "file": "/FOO/test-repo/src/thing/my_module.py",
+      "start_line": 10,
+      "end_line": 20
+    }
+  },
+  {
+    "stable_key": "93c0399ea3055cdc",
+    "name": "my_symbol",
+    "base": {
+      "file": "/BAR/test-repo/src/thing/my_module.py",
+      "start_line": 10,
+      "end_line": 20
+    },
+    "head": null
+  }
+]
+```
+
+### Example B: Python symbol is treated as same symbols when absolute paths are equal
+
+- Repo-root when **head** `.rgctl` folder was created: `/FOO/test-repo`
+- Repo-root when **base** `.rgctl` folder was created: `/FOO/test-repo`
+
+Symbol `my_symbol` in `<repo-root>/src/thing/my_module.py` treated as same symbol in base and head:
+
+```json
+[
+  {
+    "stable_key": "32263106bd644f03",
+    "name": "_prepare_direct_gpg_keys",
+    "base": {
+      "file": "/home/stefan/development/github/rgctl/TESTS/review-test/test-repo/src/aicage/runtime/credential_agent/_gpg_forwarding.py",
+      "start_line": 112,
+      "end_line": 128
+    },
+    "head": {
+      "file": "/home/stefan/development/github/rgctl/TESTS/review-test/test-repo/src/aicage/runtime/credential_agent/_gpg_forwarding.py",
+      "start_line": 116,
+      "end_line": 132
+    }
+  }
+]
+```
 
 ## Reproduction
 
