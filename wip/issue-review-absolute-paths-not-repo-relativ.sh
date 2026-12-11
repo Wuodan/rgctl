@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 
-# TODO verify compatibility with the Bash version shipped on macOS
-
 set -euo pipefail
 
 TEST_REPO=https://github.com/aicage-dev/aicage.git
@@ -17,7 +15,7 @@ SAMPLE_SYMBOLS=(
 
 RGCTL_DISCOVER_CMD='rgctl discover . --full --with-limits max-mem-mb=4096,threads=1'
 
-RGCTL_REVIEW_CMD='rgctl -f json review paths --upstream-depth 2 --downstream-depth 1 --fanout 50 --max-symbols 1000'
+RGCTL_REVIEW_CMD='rgctl -f json review paths --upstream-depth 2 --downstream-depth 1 --fanout 50 --max-symbols 10000'
 RGCTL_REVIEW_CMD="${RGCTL_REVIEW_CMD} --full-snapshots"
 RGCTL_REVIEW_CMD="${RGCTL_REVIEW_CMD} --base-ref ${BASE_COMMIT}"
 RGCTL_REVIEW_CMD="${RGCTL_REVIEW_CMD} --head-ref ${HEAD_COMMIT}"
@@ -71,7 +69,7 @@ ${RGCTL_REVIEW_CMD} --base-artifact "${TEMP_DIR}/base.other-path" \
 SAMPLE_SYMBOLS_JSON="$(jq -n '$ARGS.positional' --args "${SAMPLE_SYMBOLS[@]}")"
 # jq variables are intentionally not expanded by the shell.
 # shellcheck disable=SC2016
-JQ_FILTER='.symbols[] | select(.name as $name | $names | index($name)) | {stable_key, name, base, head}'
+JQ_FILTER='[.symbols[] | select(.name as $name | $names | index($name)) | {stable_key, name, base, head}]'
 
 echo
 echo "Show the sample symbol entries and their base/head locations:"
