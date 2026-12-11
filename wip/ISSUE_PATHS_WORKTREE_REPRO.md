@@ -56,6 +56,48 @@ jq '.symbols[] | select(.name == "get_docker_client") | {stable_key, name, base,
   aicage-review43-full.json
 ```
 
+## Compare snapshots built at the same path
+
+Run this separate test from a fresh directory. Both revisions are indexed in the same checkout;
+the base artifact is moved aside before indexing the head. `--full-snapshots` makes the review
+use both pre-built snapshots. Without it, `review paths` synthesizes the head from the base.
+The destination directories and output file must not already exist.
+
+```bash
+TEST_DIR=~/development/github/rgctl/TESTS
+cd "$TEST_DIR"
+
+git clone https://github.com/aicage-dev/aicage.git
+cd aicage
+git fetch origin cffdf0c6102c9e8e9524317e0a44e0bd16c6f5ad b467ffc7af135c31b8ae47604c6c10a9b3e46a32
+
+git checkout --detach cffdf0c6102c9e8e9524317e0a44e0bd16c6f5ad
+rgctl discover . --full --with-limits max-mem-mb=4096,threads=1
+mkdir ../aicage-base
+mv .rgctl ../aicage-base/.rgctl
+
+git checkout --detach b467ffc7af135c31b8ae47604c6c10a9b3e46a32
+rgctl discover . --full --with-limits max-mem-mb=4096,threads=1
+
+rgctl -f json review paths \
+  --base-artifact ../aicage-base \
+  --full-snapshots \
+  --base-ref cffdf0c6102c9e8e9524317e0a44e0bd16c6f5ad \
+  --head-ref b467ffc7af135c31b8ae47604c6c10a9b3e46a32 \
+  --upstream-depth 2 --downstream-depth 1 --fanout 50 --max-symbols 1000 \
+  > ../aicage-review43-full.json
+  
+cd ..
+
+jq '.symbols[] | select(.name == "get_docker_client" or .name == "_prepare_direct_gpg_keys") | {stable_key, name, base, head}' \
+  aicage-review43-full.json
+```
+
+Check whether `get_docker_client` now has both `base` and `head` in one entry. The unchanged
+`_prepare_direct_gpg_keys` may be absent from the report entirely; absence does not mean it was
+removed. This experiment also changes head preparation from the original synthesized-head mode,
+so a difference alone does not isolate checkout paths as the cause.
+
 ## Observed output from the original report
 
 The two `get_docker_client` entries were:
