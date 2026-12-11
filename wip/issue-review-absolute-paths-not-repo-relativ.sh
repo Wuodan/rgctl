@@ -83,7 +83,7 @@ echo
 echo "- for head and base at DIFFERENT absolute paths:"
 echo
 jq '.symbols[] | select(.name == "get_docker_client" or .name == "_prepare_direct_gpg_keys" or .name == "container_project_path") | {stable_key, name, base, head}' \
-  "${TEMP_DIR}/review.same-different-paths.json" \
+  "${TEMP_DIR}/review.different-paths.json" \
   > "${TEMP_DIR}/review.sample-symbols.different-absolute-paths.json"
 
 echo
