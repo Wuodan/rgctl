@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# TODO make compatible with old Bash on macOS
+# TODO verify compatibility with the Bash version shipped on macOS
 
 set -euo pipefail
 
@@ -9,7 +9,11 @@ BASE_COMMIT=cffdf0c6102c9e8e9524317e0a44e0bd16c6f5ad
 HEAD_COMMIT=b467ffc7af135c31b8ae47604c6c10a9b3e46a32
 
 # Sample methods
-SAMPLE_SYMBOLS="get_docker_client _prepare_direct_gpg_keys container_project_path"
+SAMPLE_SYMBOLS=(
+  get_docker_client
+  _prepare_direct_gpg_keys
+  container_project_path
+)
 
 RGCTL_DISCOVER_CMD='rgctl discover . --full --with-limits max-mem-mb=4096,threads=1'
 
@@ -64,8 +68,10 @@ ${RGCTL_REVIEW_CMD} --base-artifact "${TEMP_DIR}/base.other-path" \
   > "${TEMP_DIR}/review.different-absolute-paths.json"
 
 
-# TODO below dynamically use items in $SAMPLE_SYMBOLS
-# TODO below format for readability and line length 120
+SAMPLE_SYMBOLS_JSON="$(jq -n '$ARGS.positional' --args "${SAMPLE_SYMBOLS[@]}")"
+# jq variables are intentionally not expanded by the shell.
+# shellcheck disable=SC2016
+JQ_FILTER='.symbols[] | select(.name as $name | $names | index($name)) | {stable_key, name, base, head}'
 
 echo
 echo "Show the sample symbol entries and their base/head locations:"
@@ -75,7 +81,7 @@ echo
 echo
 echo "- for head and base at SAME absolute paths:"
 echo
-jq '.symbols[] | select(.name == "get_docker_client" or .name == "_prepare_direct_gpg_keys" or .name == "container_project_path") | {stable_key, name, base, head}' \
+jq --argjson names "${SAMPLE_SYMBOLS_JSON}" "${JQ_FILTER}" \
   "${TEMP_DIR}/review.same-absolute-paths.json" |
   tee "${TEMP_DIR}/review.sample-symbols.same-absolute-paths.json"
 
@@ -83,9 +89,9 @@ jq '.symbols[] | select(.name == "get_docker_client" or .name == "_prepare_direc
 echo
 echo "- for head and base at DIFFERENT absolute paths:"
 echo
-jq '.symbols[] | select(.name == "get_docker_client" or .name == "_prepare_direct_gpg_keys" or .name == "container_project_path") | {stable_key, name, base, head}' \
+jq --argjson names "${SAMPLE_SYMBOLS_JSON}" "${JQ_FILTER}" \
   "${TEMP_DIR}/review.different-absolute-paths.json" |
   tee "${TEMP_DIR}/review.sample-symbols.different-absolute-paths.json"
 
 echo
-printf "Sample .rgctl folders and the JSON files from review are in:\n%s" ${TEMP_DIR}""
+printf 'Sample .rgctl folders and the JSON files from review are in:\n%s\n' "${TEMP_DIR}"
