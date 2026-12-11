@@ -1,0 +1,117 @@
+Show the sample symbol entries and their base/head locations:
+
+
+- for head and base at SAME absolute paths:
+
+[
+  {
+    "stable_key": "9d9eb237d26cf8a3",
+    "name": "container_project_path",
+    "base": {
+      "file": "/tmp/tmp.zXwXCp2xxD/test-repo/src/aicage/paths.py",
+      "start_line": 64,
+      "end_line": 75
+    },
+    "head": {
+      "file": "/tmp/tmp.zXwXCp2xxD/test-repo/src/aicage/paths.py",
+      "start_line": 64,
+      "end_line": 75
+    }
+  },
+  {
+    "stable_key": "ddbf976348c4f6de",
+    "name": "_prepare_direct_gpg_keys",
+    "base": {
+      "file": "/tmp/tmp.zXwXCp2xxD/test-repo/src/aicage/runtime/credential_agent/_gpg_forwarding.py",
+      "start_line": 112,
+      "end_line": 128
+    },
+    "head": {
+      "file": "/tmp/tmp.zXwXCp2xxD/test-repo/src/aicage/runtime/credential_agent/_gpg_forwarding.py",
+      "start_line": 116,
+      "end_line": 132
+    }
+  },
+  {
+    "stable_key": "e594b800a2a6a84d",
+    "name": "get_docker_client",
+    "base": {
+      "file": "/tmp/tmp.zXwXCp2xxD/test-repo/src/aicage/docker/execution/client.py",
+      "start_line": 16,
+      "end_line": 22
+    },
+    "head": {
+      "file": "/tmp/tmp.zXwXCp2xxD/test-repo/src/aicage/docker/execution/client.py",
+      "start_line": 27,
+      "end_line": 28
+    }
+  }
+]
+
+- for head and base at DIFFERENT absolute paths:
+
+[
+  {
+    "stable_key": "44f83b97e389cbd6",
+    "name": "get_docker_client",
+    "base": {
+      "file": "/tmp/tmp.zXwXCp2xxD/test-repo.other-path/src/aicage/docker/execution/client.py",
+      "start_line": 16,
+      "end_line": 22
+    },
+    "head": null
+  },
+  {
+    "stable_key": "6a579839d06c4371",
+    "name": "container_project_path",
+    "base": {
+      "file": "/tmp/tmp.zXwXCp2xxD/test-repo.other-path/src/aicage/paths.py",
+      "start_line": 64,
+      "end_line": 75
+    },
+    "head": null
+  },
+  {
+    "stable_key": "6d363b49e6ba3fdf",
+    "name": "_prepare_direct_gpg_keys",
+    "base": {
+      "file": "/tmp/tmp.zXwXCp2xxD/test-repo.other-path/src/aicage/runtime/credential_agent/_gpg_forwarding.py",
+      "start_line": 112,
+      "end_line": 128
+    },
+    "head": null
+  },
+  {
+    "stable_key": "9d9eb237d26cf8a3",
+    "name": "container_project_path",
+    "base": null,
+    "head": {
+      "file": "/tmp/tmp.zXwXCp2xxD/test-repo/src/aicage/paths.py",
+      "start_line": 64,
+      "end_line": 75
+    }
+  },
+  {
+    "stable_key": "ddbf976348c4f6de",
+    "name": "_prepare_direct_gpg_keys",
+    "base": null,
+    "head": {
+      "file": "/tmp/tmp.zXwXCp2xxD/test-repo/src/aicage/runtime/credential_agent/_gpg_forwarding.py",
+      "start_line": 116,
+      "end_line": 132
+    }
+  },
+  {
+    "stable_key": "e594b800a2a6a84d",
+    "name": "get_docker_client",
+    "base": null,
+    "head": {
+      "file": "/tmp/tmp.zXwXCp2xxD/test-repo/src/aicage/docker/execution/client.py",
+      "start_line": 27,
+      "end_line": 28
+    }
+  }
+]
+
+Sample .rgctl folders and the JSON files from review are in:
+/tmp/tmp.zXwXCp2xxD

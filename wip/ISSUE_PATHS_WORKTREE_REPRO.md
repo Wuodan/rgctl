@@ -61,129 +61,63 @@ Symbol `my_symbol` in `<repo-root>/src/thing/my_module.py` treated as same symbo
     "name": "_prepare_direct_gpg_keys",
     "base": {
       "file": "/home/stefan/development/github/rgctl/TESTS/review-test/test-repo/src/aicage/runtime/credential_agent/_gpg_forwarding.py",
-      "start_line": 112,
-      "end_line": 128
+      "start_line": 10,
+      "end_line": 20
     },
     "head": {
       "file": "/home/stefan/development/github/rgctl/TESTS/review-test/test-repo/src/aicage/runtime/credential_agent/_gpg_forwarding.py",
-      "start_line": 116,
-      "end_line": 132
+      "start_line": 10,
+      "end_line": 20
     }
   }
 ]
 ```
 
-## Reproduction
+## Reproduction of real scenario
 
-The observed comparison used these commits:
+The attached
+[issue-review-absolute-paths-not-repo-relativ.sh](https://github.com/user-attachments/files/36195142/issue-review-absolute-paths-not-repo-relativ.sh)
+reproduces the 2 scenarios:
 
-- Base: [`cffdf0c6102c9e8e9524317e0a44e0bd16c6f5ad`](https://github.com/aicage-dev/aicage/commit/cffdf0c6102c9e8e9524317e0a44e0bd16c6f5ad)
-- Head: [`b467ffc7af135c31b8ae47604c6c10a9b3e46a32`](https://github.com/aicage-dev/aicage/commit/b467ffc7af135c31b8ae47604c6c10a9b3e46a32)
+- head and base `.rgctl` folder store **same** absolute paths
+- head and base `.rgctl` folder store **different** absolute paths
 
-The following recreates the same arrangement:
+in a new temp-folder for:
 
-```bash
-# Entire setup in this path
-TEST_DIR=~/development/github/rgctl/TESTS
+- repo: [aicage-dev/aicage](/aicage-dev/aicage)
+- base commit: aicage-dev/aicage@cffdf0c
+- head commit: aicage-dev/aicage@b467ffc
+- symbols: 3 Python methods
 
-mkdir -p "${TEST_DIR}"
-cd "${TEST_DIR}"
+The final output will compare the 3 symbols similar to above examples A and B:
 
-# Clone repo, fetch the 2 commits
-git clone https://github.com/aicage-dev/aicage.git
-cd aicage
-git fetch origin cffdf0c6102c9e8e9524317e0a44e0bd16c6f5ad b467ffc7af135c31b8ae47604c6c10a9b3e46a32
+1. for head and base at SAME absolute paths
+2. for head and base at DIFFERENT absolute paths
+3. print temp folder path
 
-# checkout head commit, run `rgctl discover`
-git checkout --detach b467ffc7af135c31b8ae47604c6c10a9b3e46a32
-rgctl discover . --full --with-limits max-mem-mb=4096,threads=1
+See attached [example-output-of-real-scenario.txt](https://github.com/user-attachments/files/36195142/example-output-of-real-scenario.txt) for the final script output.
 
-# add base commit, run `rgctl discover`
-(
-  git worktree add --detach ../aicage.cffdf0c6102c9e8e9524317e0a44e0bd16c6f5ad cffdf0c6102c9e8e9524317e0a44e0bd16c6f5ad
-    cd ../aicage.cffdf0c6102c9e8e9524317e0a44e0bd16c6f5ad
-    rgctl discover . --full --with-limits max-mem-mb=4096,threads=1
-)
+### rgctl commands
 
-# Back in the head checkout
+Create `.rgctl` folders with:
+
+```shell
+rgctl discover . \
+  --full \
+  --with-limits max-mem-mb=4096,threads=1
+```
+
+rgctl review command:
+
+```shell
 rgctl -f json review paths \
-  --base-artifact ../aicage.cffdf0c6102c9e8e9524317e0a44e0bd16c6f5ad \
-  --base-ref cffdf0c6102c9e8e9524317e0a44e0bd16c6f5ad \
-  --head-ref b467ffc7af135c31b8ae47604c6c10a9b3e46a32 \
   --upstream-depth 2 \
   --downstream-depth 1 \
   --fanout 50 \
-  --max-symbols 1000 \
-  > ../aicage-review43-full.json
-  
-cd ..
-
-# Show the function entries and their base/head locations
-jq '.symbols[] | select(.name == "get_docker_client") | {stable_key, name, base, head}' \
-  aicage-review43-full.json
-```
-
-## Compare snapshots built at the same path
-
-Run this separate test from a fresh directory. Both revisions are indexed in the same checkout;
-the base artifact is moved aside before indexing the head. `--full-snapshots` makes the review
-use both pre-built snapshots. Without it, `review paths` synthesizes the head from the base.
-The destination directories and output file must not already exist.
-
-```bash
-TEST_DIR=~/development/github/rgctl/TESTS
-cd "$TEST_DIR"
-
-git clone https://github.com/aicage-dev/aicage.git
-cd aicage
-git fetch origin cffdf0c6102c9e8e9524317e0a44e0bd16c6f5ad b467ffc7af135c31b8ae47604c6c10a9b3e46a32
-
-git checkout --detach cffdf0c6102c9e8e9524317e0a44e0bd16c6f5ad
-rgctl discover . --full --with-limits max-mem-mb=4096,threads=1
-mkdir ../aicage-base
-mv .rgctl ../aicage-base/.rgctl
-
-git checkout --detach b467ffc7af135c31b8ae47604c6c10a9b3e46a32
-rgctl discover . --full --with-limits max-mem-mb=4096,threads=1
-
-rgctl -f json review paths \
-  --base-artifact ../aicage-base \
+  --max-symbols 10000 \
   --full-snapshots \
-  --base-ref cffdf0c6102c9e8e9524317e0a44e0bd16c6f5ad \
-  --head-ref b467ffc7af135c31b8ae47604c6c10a9b3e46a32 \
-  --upstream-depth 2 --downstream-depth 1 --fanout 50 --max-symbols 1000 \
-  > ../aicage-review43-full.json
-  
-cd ..
-
-jq '.symbols[] | select(.name == "get_docker_client" or .name == "_prepare_direct_gpg_keys") | {stable_key, name, base, head}' \
-  aicage-review43-full.json
+  --base-ref ${BASE_COMMIT} \
+  --head-ref ${HEAD_COMMIT} \
+  --base-artifact "${PARENT_OF_BASE_RGCTL_FOLDER}"
+  > "${OUTPUT_JSON}.json"
 ```
-
-Check whether `get_docker_client` now has both `base` and `head` in one entry. The unchanged
-`_prepare_direct_gpg_keys` may be absent from the report entirely; absence does not mean it was
-removed. This experiment also changes head preparation from the original synthesized-head mode,
-so a difference alone does not isolate checkout paths as the cause.
-
-## Observed output from the original report
-
-The two `get_docker_client` entries were:
-
-| Side | Stable key | File relative to checkout | Lines | Other side |
-| --- | --- | --- | --- | --- |
-| Base | `c83e5aada8e79af8` | `src/aicage/docker/execution/client.py` | 16–22 | Absent |
-| Head | `e1360336861d3280` | `src/aicage/docker/execution/client.py` | 27–28 | Absent |
-
-These keys are from the earlier original report, not the new setup above. The base entry's absolute file path started with `/tmp/aicage-review43/`; the head entry's path pointed into the main
-checkout. The base entry had an empty `path_after`, and the head entry had an empty `path_before`. Both entries had
-`fanout: true` in the full report.
-
-I then ran targeted comparisons, using the same refs and artifact with `--fanout 50 --max-symbols 1000` and each of:
-
-```text
---symbol c83e5aada8e79af8
---symbol e1360336861d3280
-```
-
-Each targeted report returned its respective side only and reported no truncation. The stable keys shown above may
-depend on the original checkout paths or snapshot state; inspect the full report before using them in a new checkout.
